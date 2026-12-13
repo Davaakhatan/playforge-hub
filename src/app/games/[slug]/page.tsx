@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
+import {Cover} from '@/components/game/Cover';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { Button } from '@/components/ui/Button';
@@ -203,7 +203,7 @@ export default async function GamePage({ params }: GamePageProps) {
         <div className="lg:col-span-2">
           {/* Hero Image */}
           <div className="relative mb-6 aspect-video overflow-hidden rounded-xl bg-zinc-900">
-            <Image
+            <Cover slug={game.slug}
               src={game.thumbnail}
               alt={game.title}
               fill

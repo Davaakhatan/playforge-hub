@@ -45,3 +45,8 @@ coverage/
 *.log
 *.pid
 *.seed
+
+/public/studio/
+/mobile-dist/
+/android/
+/ios/

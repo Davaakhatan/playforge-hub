@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { validateResetToken, markTokenAsUsed } from '@/lib/password-reset';
+import { validateResetToken, hashToken } from '@/lib/password-reset';
 import { hashPassword } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!password || typeof password !== 'string' || password.length < 8) {
+    if (!password || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password)>72) {
       return NextResponse.json(
         { error: 'Password must be at least 8 characters' },
         { status: 400 }
@@ -53,18 +53,17 @@ export async function POST(request: NextRequest) {
 
     // Update password
     const passwordHash = await hashPassword(password);
-    await prisma.user.update({
-      where: { id: userId },
-      data: { passwordHash },
+    const changed=await prisma.$transaction(async tx=>{
+      const claim=await tx.passwordReset.updateMany({
+        where:{token:hashToken(token),used:false,expiresAt:{gt:new Date()},userId},data:{used:true}
+      });
+      if(!claim.count)return false;
+      await tx.user.update({where:{id:userId},data:{passwordHash}});
+      await tx.session.deleteMany({where:{userId}});
+      await tx.passwordReset.updateMany({where:{userId,used:false},data:{used:true}});
+      return true;
     });
-
-    // Mark token as used
-    await markTokenAsUsed(token);
-
-    // Invalidate all sessions for security
-    await prisma.session.deleteMany({
-      where: { userId },
-    });
+    if(!changed)return NextResponse.json({error:'Invalid or expired reset token'},{status:400});
 
     return NextResponse.json(
       { message: 'Password has been reset successfully' },

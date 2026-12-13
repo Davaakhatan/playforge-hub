@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+
 import { Button } from '@/components/ui/Button';
 
 export default function Verify2FAPage() {
-  const router = useRouter();
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [backup, setBackup] = useState('');
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -36,7 +36,10 @@ export default function Verify2FAPage() {
 
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pastedData = e.clipboardData
+      .getData('text')
+      .replace(/\D/g, '')
+      .slice(0, 6);
     const newCode = [...code];
     for (let i = 0; i < pastedData.length; i++) {
       newCode[i] = pastedData[i];
@@ -49,9 +52,12 @@ export default function Verify2FAPage() {
     e.preventDefault();
     setError('');
 
-    const fullCode = code.join('');
-    if (fullCode.length !== 6) {
-      setError('Please enter a 6-digit code');
+    const fullCode = backup.trim() || code.join('');
+    if (
+      !/^\d{6}$/.test(fullCode) &&
+      !/^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(fullCode)
+    ) {
+      setError('Enter a 6-digit code or a backup code');
       return;
     }
 
@@ -70,10 +76,10 @@ export default function Verify2FAPage() {
         throw new Error(data.error || 'Verification failed');
       }
 
-      router.push('/');
-      router.refresh();
+      window.location.assign('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verification failed');
+      setBackup('');
       setCode(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
     } finally {
@@ -102,7 +108,9 @@ export default function Verify2FAPage() {
                 />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-white">Two-Factor Authentication</h1>
+            <h1 className="text-2xl font-bold text-white">
+              Two-Factor Authentication
+            </h1>
             <p className="mt-2 text-sm text-zinc-400">
               Enter the 6-digit code from your authenticator app
             </p>
@@ -119,7 +127,9 @@ export default function Verify2FAPage() {
               {code.map((digit, index) => (
                 <input
                   key={index}
-                  ref={(el) => { inputRefs.current[index] = el; }}
+                  ref={(el) => {
+                    inputRefs.current[index] = el;
+                  }}
                   type="text"
                   inputMode="numeric"
                   maxLength={1}
@@ -138,7 +148,16 @@ export default function Verify2FAPage() {
             </Button>
 
             <p className="text-center text-xs text-zinc-500">
-              Lost your device? Use a backup code instead
+              Or use a backup code
+              <input
+                aria-label="Backup code"
+                autoComplete="off"
+                value={backup}
+                onChange={(e) => setBackup(e.target.value)}
+                maxLength={9}
+                placeholder="XXXX-XXXX"
+                className="block mx-auto mt-2 rounded bg-zinc-800 text-white text-center p-3"
+              />
             </p>
           </form>
         </div>

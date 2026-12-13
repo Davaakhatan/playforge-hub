@@ -1,3 +1,4 @@
+import studio from '../catalog/studio.json';
 import { PrismaClient } from '@prisma/client';
 import games from '../catalog/games.json';
 
@@ -11,21 +12,41 @@ const originalUrls: Record<string, string> = {
 
 // Preserve IDs, user data, visibility and any catalog entries with custom launch URLs.
 export async function syncArcade(db: PrismaClient) {
-  await db.$transaction(async (tx) => {
-    for (const { id: _id, ...game } of games) {
-      const data = {
-        ...game,
-        tags: JSON.stringify(game.tags),
-        screenshots: '[]',
-        platforms: JSON.stringify(game.platforms),
-      };
-      const existing = await tx.game.findUnique({ where: { slug: game.slug } });
-      if (!existing) await tx.game.create({ data });
-      else if (existing.url === originalUrls[game.slug])
-        await tx.game.update({
-          where: { id: existing.id },
-          data: { ...data, releaseDate: null },
+  await db.$transaction(
+    async (tx) => {
+      for (const { id: _id, ...game } of games) {
+        const data = {
+          ...game,
+          tags: JSON.stringify(game.tags),
+          screenshots: '[]',
+          platforms: JSON.stringify(game.platforms),
+        };
+        const existing = await tx.game.findUnique({
+          where: { slug: game.slug },
         });
-    }
-  });
+        if (!existing) await tx.game.create({ data });
+        else if (existing.url === originalUrls[game.slug])
+          await tx.game.update({
+            where: { id: existing.id },
+            data: { ...data, releaseDate: null },
+          });
+      }
+      for (const item of studio) {
+        const { tags, ...game } = item;
+        await tx.game.upsert({
+          where: { slug: game.slug },
+          update: {},
+          create: {
+            ...game,
+            tags: JSON.stringify(tags),
+            platforms: '["web"]',
+            developer: 'PlayForge',
+            type: 'web-embed',
+            version: '2.0',
+          },
+        });
+      }
+    },
+    { timeout: 60000 },
+  );
 }

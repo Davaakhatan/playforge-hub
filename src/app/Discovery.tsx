@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import {Cover} from '@/components/game/Cover';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -60,7 +60,7 @@ function Spotlight({ games }: { games: Game[] }) {
   const game = games[index % games.length];
   return (
     <section className="spot" aria-label="Featured games">
-      <Image
+      <Cover slug={game.slug}
         key={game.id}
         src={game.thumbnail}
         alt=""
@@ -135,6 +135,7 @@ export function Discovery({ games }: { games: Game[] }) {
     'adventure',
     'racing',
     'casual',
+    'strategy',
   ].filter((tag) => tags.includes(tag));
   const recent = new Map(recentlyPlayed.map(({ gameId }, i) => [gameId, i]));
   const match = (key: string, value: string) =>
@@ -156,7 +157,7 @@ export function Discovery({ games }: { games: Game[] }) {
     .filter((g) => g.featured)
     .sort(
       (a, b) =>
-        Number(b.slug === 'pixel-runner') - Number(a.slug === 'pixel-runner'),
+        Number(b.slug === 'zombie-quarantine') - Number(a.slug === 'zombie-quarantine'),
     )
     .slice(0, 6);
   const results = games.filter(
@@ -299,7 +300,7 @@ export function Discovery({ games }: { games: Game[] }) {
         {results.slice(0, limit).map((g) => (
           <article key={g.id} data-testid="game-card">
             <Link href={detail(g)} className="cover">
-              <Image
+              <Cover slug={g.slug}
                 src={g.thumbnail}
                 fill
                 alt=""

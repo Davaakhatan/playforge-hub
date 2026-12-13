@@ -2,6 +2,16 @@
 const $ = (s) => document.querySelector(s);
 const slug = location.hash.slice(1);
 const games = {
+  'frost-trail': [
+    'Frost Trail',
+    'Tap adjacent ice or use the arrow keys. Visit every tile once and reach the star last. Undo or reset if you get stuck.',
+    frost,
+  ],
+  'circuit-bloom': [
+    'Circuit Bloom',
+    'Light every tile. Each switch also flips its neighbors above, below, left and right.',
+    circuit,
+  ],
   'pixel-runner': [
     'Pixel Runner',
     'Tap or press Space to jump over the neon barriers.',
@@ -384,4 +394,151 @@ function lanes() {
       y = -80;
     } else if (space ? y > 355 : hit) finish();
   };
+}
+
+// Each circuit starts from an all-lit board and applies reversible switches.
+function circuit() {
+  board.hidden = false;
+  const lights = Array(16).fill(true);
+  let stage = 1,
+    turns = 0;
+  const tiles = lights.map((_, i) => tile(board, '', () => press(i)));
+  function flip(i) {
+    for (let j = 0; j < 16; j++) {
+      if (Math.abs((i % 4) - (j % 4)) + Math.abs((i >> 2) - (j >> 2)) <= 1)
+        lights[j] = !lights[j];
+    }
+  }
+  function paint() {
+    tiles.forEach((tile, i) => {
+      tile.textContent = lights[i] ? 'ϟ' : '·';
+      tile.style.background = lights[i]
+        ? 'linear-gradient(#189be8,#184dac)'
+        : '#111833';
+      tile.style.color = lights[i] ? '#fff9ae' : '#5c7fa3';
+      tile.style.boxShadow = lights[i]
+        ? 'inset 0 0 15px #56efff'
+        : 'inset 0 0 10px #020524';
+      tile.setAttribute('aria-label', 'Switch ' + (i + 1));
+      tile.setAttribute('aria-pressed', String(lights[i]));
+    });
+    $('#hint').textContent =
+      'Circuit ' +
+      stage +
+      '/8 · ' +
+      turns +
+      (turns === 1 ? ' move' : ' moves') +
+      ' · Light every tile';
+  }
+  function setup() {
+    turns = 0;
+    lights.fill(true);
+    const available = lights.map((_, i) => i);
+    for (let n = 0; n < stage + 1; n++)
+      flip(available.splice(random(available.length), 1)[0]);
+    if (lights.every(Boolean)) flip(5);
+    paint();
+  }
+  function press(i) {
+    flip(i);
+    turns++;
+    paint();
+    if (!lights.every(Boolean)) return;
+    score(points + Math.max(10, 100 + 10 * stage - 5 * turns));
+    if (++stage > 8) finish('Grid restored');
+    else setup();
+  }
+  setup();
+}
+
+// Plan a complete route across each island without revisiting melted ice.
+function frost() {
+  board.hidden = false;
+  const routes = [
+    [0, 1, 2, 6, 5, 4, 8, 9, 10, 11, 15],
+    [3, 7, 6, 2, 1, 5, 4, 8, 12, 13, 14, 10, 11],
+    [12, 8, 4, 0, 1, 2, 3, 7, 6, 5, 9, 13, 14, 15],
+    [15, 11, 7, 3, 2, 6, 5, 1, 0, 4, 8, 12, 13, 9, 10],
+    [0, 1, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 6, 2, 3],
+  ];
+  let island = 0,
+    trail = [0],
+    undos = 0;
+  const cells = Array.from({ length: 16 }, (_, i) =>
+    tile(board, '', () => step(i)),
+  );
+  const pad = $('nav');
+  pad.hidden = false;
+  tile(pad, 'Undo', () => {
+    if (trail.length > 1) {
+      trail.pop();
+      undos++;
+      draw();
+    }
+  });
+  tile(pad, 'Reset island', () => {
+    if (trail.length > 1) {
+      trail = [trail[0]];
+      undos++;
+      draw();
+    }
+  });
+  function adjacent(i) {
+    const j = trail.at(-1);
+    return (
+      i >= 0 &&
+      i < 16 &&
+      Math.abs((i % 4) - (j % 4)) + Math.abs((i >> 2) - (j >> 2)) === 1
+    );
+  }
+  function draw() {
+    const route = routes[island];
+    cells.forEach((cell, i) => {
+      const here = i === trail.at(-1),
+        open = route.includes(i) && !trail.includes(i);
+      cell.disabled = !open || !adjacent(i);
+      cell.style.background = here
+        ? '#2457be'
+        : open
+          ? 'linear-gradient(#d8ffff,#55d1f8)'
+          : '#071c39';
+      cell.style.opacity = cell.disabled && !here ? '.57' : '1';
+      cell.textContent = here
+        ? '🦊'
+        : open
+          ? i === route.at(-1)
+            ? '⭐'
+            : '❄'
+          : '';
+      cell.style.color = '#135e91';
+      cell.setAttribute('aria-label', 'Ice ' + (i + 1));
+    });
+    $('#hint').textContent =
+      'Island ' +
+      (island + 1) +
+      '/5 · ' +
+      (route.length - trail.length) +
+      ' tiles left · Finish on the star';
+  }
+  function step(i) {
+    if (!adjacent(i) || cells[i].disabled) return;
+    const route = routes[island];
+    trail.push(i);
+    if (i === route.at(-1) && trail.length === route.length) {
+      score(points + Math.max(20, 150 - undos * 5));
+      if (++island === routes.length) {
+        finish('Home across the ice');
+        return;
+      }
+      trail = [routes[island][0]];
+      undos = 0;
+    }
+    draw();
+  }
+  move = (k) =>
+    step(
+      trail.at(-1) +
+        { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[k],
+    );
+  draw();
 }

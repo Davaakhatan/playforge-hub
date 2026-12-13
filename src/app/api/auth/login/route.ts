@@ -1,13 +1,16 @@
+import { checkRateLimit,getClientIP } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { beginChallenge } from '@/lib/challenge';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, createSession, setSessionCookie } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
+    const quota=await checkRateLimit(getClientIP(request),'/api/auth/login');
+    if(!quota.allowed)return NextResponse.json({error:'Too many attempts. Try again later.'},{status:429});
     const { email, password } = await request.json();
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || password.length>256) {
       return NextResponse.json(
         { error: 'Email and password are required' },
         { status: 400 }
@@ -45,15 +48,7 @@ export async function POST(request: NextRequest) {
 
     // Check if 2FA is enabled
     if (user.twoFactorEnabled) {
-      // Set a pending 2FA cookie instead of creating session
-      const cookieStore = await cookies();
-      cookieStore.set('pending_2fa_user', user.id, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 10, // 10 minutes
-        path: '/',
-      });
+      await beginChallenge(user);
 
       return NextResponse.json({
         requires2FA: true,

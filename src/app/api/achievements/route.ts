@@ -8,7 +8,7 @@ import { getUserAchievements, checkAchievements } from '@/lib/achievements';
 export async function GET() {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
 
     // If logged in, get user's achievements with progress
     if (sessionToken) {
@@ -45,7 +45,7 @@ export async function GET() {
 export async function POST() {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
 
     if (!sessionToken) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

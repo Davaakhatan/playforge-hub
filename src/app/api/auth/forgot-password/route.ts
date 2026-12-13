@@ -1,3 +1,4 @@
+import {emailConfigured,sendPasswordResetEmail} from '@/lib/email';
 import { NextRequest, NextResponse } from 'next/server';
 import { createPasswordResetToken } from '@/lib/password-reset';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
@@ -33,22 +34,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Always return success to prevent email enumeration
+    if(!emailConfigured())return NextResponse.json({error:'Account recovery email is unavailable.'},{status:503});
     const token = await createPasswordResetToken(email);
-
-    if (token) {
-      // In production, send email here
-      // For development, log the reset link
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-      const resetUrl = `${baseUrl}/reset-password?token=${token}`;
-      console.log(`Password reset link for ${email}: ${resetUrl}`);
-
-      // TODO: Integrate with email service (SendGrid, Resend, etc.)
-      // await sendPasswordResetEmail(email, resetUrl);
-    }
+    if(token && !await sendPasswordResetEmail(email,token))console.error('Recovery delivery failed');
 
     return NextResponse.json(
-      { message: 'If an account with that email exists, we sent a password reset link.' },
+      { message: 'If an account with that email exists, check your inbox for a password reset link.' },
       {
         headers: {
           'X-RateLimit-Remaining': remaining.toString(),

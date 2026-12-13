@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import {Cover} from '@/components/game/Cover';
 import type { GameEntry } from '@/types';
 import { SizeBadge, TypeBadge, StatusBadge } from '@/components/ui/Badge';
 import { Rating } from '@/components/ui/Rating';
@@ -42,7 +42,7 @@ export function GameCard({ game, className }: GameCardProps) {
             </svg>
           </div>
         ) : (
-          <Image
+          <Cover slug={game.slug}
             src={game.thumbnail}
             alt={game.title}
             fill

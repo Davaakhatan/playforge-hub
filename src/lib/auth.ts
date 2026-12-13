@@ -39,6 +39,7 @@ export async function setSessionCookie(sessionId: string) {
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete('pending_2fa_user');
 }
 
 export async function getSession() {
@@ -67,7 +68,7 @@ export async function getCurrentUser() {
   if (!session) return null;
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { passwordHash, ...user } = session.user;
+  const { passwordHash, twoFactorSecret, ...user } = session.user;
   return user;
 }
 

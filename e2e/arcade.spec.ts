@@ -3,9 +3,10 @@ import games from '../catalog/games.json';
 
 test('browse, search, save and restore filters', async ({ page }) => {
   await page.goto('/');
+  const previous = await page.locator('.spot h2').innerText();
   await page.getByRole('button', { name: 'Next game' }).click();
-  await expect(page.locator('.spot h2')).not.toHaveText('Pixel Runner');
-  await page.getByRole('searchbox').fill('PIXEL');
+  await expect(page.locator('.spot h2')).not.toHaveText(previous);
+  await page.getByRole('searchbox').fill('PIXEL RUNNER');
   await expect(page.getByTestId('game-card')).toHaveCount(1);
   await page.getByRole('button', { name: 'Favorite Pixel Runner' }).click();
   await page.getByRole('searchbox').fill('');
@@ -14,6 +15,7 @@ test('browse, search, save and restore filters', async ({ page }) => {
   await expect(page.getByTestId('game-card')).toHaveCount(1);
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByRole('button', { name: /^racing$/i }).click();
+  await expect(page.getByTestId('game-card')).toHaveCount(1);
   await expect(page.getByTestId('game-card')).toContainText('Neon Shift');
 });
 
@@ -22,7 +24,12 @@ for (const game of games) {
     await page.goto('/play/' + game.slug);
     const gameFrame = page.frameLocator('iframe');
     await gameFrame.getByText('Start game').click();
-    if (game.slug === 'farm-life') {
+    if (game.slug === 'circuit-bloom' || game.slug === 'frost-trail') {
+      await gameFrame.locator('section button:enabled').first().click();
+      await expect(gameFrame.locator('#hint')).toContainText(
+        game.slug === 'frost-trail' ? '9 tiles left' : '1 move',
+      );
+    } else if (game.slug === 'farm-life') {
       await gameFrame.getByText('🌾', { exact: true }).first().click();
       await expect(gameFrame.locator('#score')).toHaveText('Score 2');
     } else if (game.slug === 'puzzle-quest') {

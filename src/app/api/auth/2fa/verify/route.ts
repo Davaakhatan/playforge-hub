@@ -1,3 +1,5 @@
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
+import { validChallenge } from '@/lib/challenge';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
@@ -8,38 +10,62 @@ import bcrypt from 'bcryptjs';
 // POST - Verify TOTP and enable 2FA
 export async function POST(request: Request) {
   try {
+    const quota = await checkRateLimit(
+      getClientIP(request),
+      '/api/auth/2fa/verify',
+    );
+    if (!quota.allowed)
+      return NextResponse.json(
+        { error: 'Too many attempts. Try again later.' },
+        { status: 429 },
+      );
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
-    const pendingLoginUserId = cookieStore.get('pending_2fa_user')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
+    const challenge = cookieStore.get('pending_2fa_user')?.value || '';
+    const pendingLoginUserId = challenge.split('.')[0];
 
     const body = await request.json();
     const { code, action } = body;
 
-    if (!code || code.length !== 6) {
+    const backupLogin =
+      action === 'login' &&
+      typeof code === 'string' &&
+      /^[a-f0-9]{4}-?[a-f0-9]{4}$/i.test(code);
+    if (typeof code !== 'string' || (!backupLogin && !/^\d{6}$/.test(code))) {
       return NextResponse.json(
         { error: 'Invalid code format' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // Handle login verification
-    if (action === 'login' && pendingLoginUserId) {
+    if (action === 'login') {
       const user = await prisma.user.findUnique({
         where: { id: pendingLoginUserId },
       });
 
-      if (!user || !user.twoFactorSecret || !user.twoFactorEnabled) {
+      if (
+        !user ||
+        !user.twoFactorSecret ||
+        !user.twoFactorEnabled ||
+        !validChallenge(user, challenge)
+      ) {
         return NextResponse.json(
           { error: 'Invalid 2FA state' },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
       // Check TOTP
-      const isValid = verifyTOTP(user.twoFactorSecret, code);
+      const isValid = !backupLogin && verifyTOTP(user.twoFactorSecret, code);
 
       // If TOTP fails, check backup codes
-      if (!isValid) {
+      if (!isValid && !backupLogin)
+        return NextResponse.json(
+          { error: 'Invalid verification code' },
+          { status: 401 },
+        );
+      if (backupLogin) {
         const backupCodes = await prisma.twoFactorBackup.findMany({
           where: { userId: user.id, used: false },
         });
@@ -48,7 +74,13 @@ export async function POST(request: Request) {
         let usedBackupId: string | null = null;
 
         for (const backup of backupCodes) {
-          const matches = await bcrypt.compare(code.toUpperCase().replace('-', ''), backup.code);
+          const matches = await bcrypt.compare(
+            code
+              .toUpperCase()
+              .replace('-', '')
+              .replace(/^(.{4})/, '$1-'),
+            backup.code,
+          );
           if (matches) {
             backupCodeValid = true;
             usedBackupId = backup.id;
@@ -59,16 +91,21 @@ export async function POST(request: Request) {
         if (!backupCodeValid) {
           return NextResponse.json(
             { error: 'Invalid verification code' },
-            { status: 401 }
+            { status: 401 },
           );
         }
 
         // Mark backup code as used
         if (usedBackupId) {
-          await prisma.twoFactorBackup.update({
-            where: { id: usedBackupId },
+          const claim = await prisma.twoFactorBackup.updateMany({
+            where: { id: usedBackupId, used: false },
             data: { used: true },
           });
+          if (!claim.count)
+            return NextResponse.json(
+              { error: 'Code already used' },
+              { status: 401 },
+            );
         }
       }
 
@@ -88,7 +125,7 @@ export async function POST(request: Request) {
       });
 
       response.cookies.delete('pending_2fa_user');
-      response.cookies.set('session', newSessionToken, {
+      response.cookies.set('playforge_session', newSessionToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
@@ -112,14 +149,14 @@ export async function POST(request: Request) {
     if (!user.twoFactorSecret) {
       return NextResponse.json(
         { error: 'Please start 2FA setup first' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (user.twoFactorEnabled) {
       return NextResponse.json(
         { error: '2FA is already enabled' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -129,7 +166,7 @@ export async function POST(request: Request) {
     if (!isValid) {
       return NextResponse.json(
         { error: 'Invalid verification code' },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -147,7 +184,7 @@ export async function POST(request: Request) {
     console.error('2FA verify error:', error);
     return NextResponse.json(
       { error: 'Failed to verify 2FA' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

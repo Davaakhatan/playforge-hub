@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0e0e15" />
+    <title>PlayForge</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Play<span>Forge</span></h1>
+        <small>OFFLINE · 2.0</small>
+      </header>
+      <input
+        aria-label="Search titles and genres"
+        type="search"
+        placeholder="Search titles and genres"
+      />
+      <nav>
+        <button aria-pressed="true">All</button
+        ><button aria-pressed="false">Saved</button
+        ><button aria-pressed="false">Recent</button
+        ><button id="random">Shuffle</button>
+      </nav>
+      <h2 aria-live="polite"></h2>
+      <section></section>
+    </main>
+    <aside hidden>
+      <header>
+        <button id="close">‹ Library</button><strong></strong
+        ><button id="restart">Restart</button>
+      </header>
+      <iframe title="Game" allow="fullscreen; autoplay; gamepad"></iframe>
+    </aside>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
