@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import studio from '../../../../catalog/studio.json';
 import Link from 'next/link';
 import type { GameEntry } from '@/types';
 import { Button } from '@/components/ui/Button';
@@ -25,12 +26,24 @@ export function GamePlayer({ game }: GamePlayerProps) {
 
   const recorded = useRef('');
   const [checked, setChecked] = useState(false);
-  const builtIn = game.url.startsWith('/arcade/index.html#');
+  const studioGame = studio.find((entry) => entry.slug === game.slug);
+  const builtIn = game.url === '/arcade/index.html#' + game.slug;
+  const local = !!studioGame || builtIn;
+  const source =
+    studioGame?.url ||
+    (builtIn
+      ? '/arcade/index.html?game=' +
+        encodeURIComponent(game.id) +
+        '#' +
+        game.slug
+      : game.url);
+  const playable = local || /^https:\/\//i.test(source);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || !playable) return;
     const count = Number(localStorage.getItem(PLAY_COUNT_KEY)) || 0;
-    const blocked = !user && count >= FREE_PLAY_LIMIT && recorded.current !== game.id;
+    const blocked =
+      !user && count >= FREE_PLAY_LIMIT && recorded.current !== game.id;
     setShowSignupPrompt(blocked);
     setChecked(true);
     if (blocked || recorded.current === game.id) return;
@@ -47,11 +60,15 @@ export function GamePlayer({ game }: GamePlayerProps) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'play' }),
     }).catch(console.error);
-  }, [game.id, authLoading, user, recordPlay]);
+  }, [game.id, authLoading, user, recordPlay, playable]);
 
   const toggleFullscreen = async () => {
     const gameContainer = document.getElementById('game-container');
     if (!gameContainer) return;
+    if (!document.fullscreenEnabled) {
+      setIsFullscreen((value) => !value);
+      return;
+    }
 
     if (!document.fullscreenElement) {
       await gameContainer.requestFullscreen();
@@ -83,8 +100,14 @@ export function GamePlayer({ game }: GamePlayerProps) {
     setHasError(true);
   };
 
+  if (!playable)
+    return (
+      <p role="alert" className="p-6">
+        This game needs a secure launch URL.
+      </p>
+    );
   return (
-    <div className="flex flex-col bg-black">
+    <div className="playScreen flex flex-col bg-black">
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2">
         <div className="flex items-center gap-4">
@@ -111,11 +134,17 @@ export function GamePlayer({ game }: GamePlayerProps) {
 
         <div className="flex items-center gap-2">
           {!user && playCount > 0 && playCount < FREE_PLAY_LIMIT && (
-            <span className="text-xs text-zinc-500">
-              {FREE_PLAY_LIMIT - playCount} free {FREE_PLAY_LIMIT - playCount === 1 ? 'play' : 'plays'} left
+            <span className="hidden sm:inline text-xs text-zinc-400">
+              {FREE_PLAY_LIMIT - playCount} free{' '}
+              {FREE_PLAY_LIMIT - playCount === 1 ? 'play' : 'plays'} left
             </span>
           )}
-          <Button variant="ghost" size="sm" aria-label="Toggle fullscreen" onClick={toggleFullscreen}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Toggle fullscreen"
+            onClick={toggleFullscreen}
+          >
             {isFullscreen ? (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -150,9 +179,25 @@ export function GamePlayer({ game }: GamePlayerProps) {
       {/* Game Container - Full viewport minus header (or full screen in fullscreen mode) */}
       <div
         id="game-container"
-        className="relative flex items-center justify-center bg-black"
-        style={{ height: isFullscreen ? '100vh' : 'calc(100dvh - 49px - var(--header-height, 76px))' }}
+        className={
+          isFullscreen
+            ? 'fixed inset-0 z-50 flex items-center justify-center bg-black'
+            : 'relative flex items-center justify-center bg-black'
+        }
+        style={{
+          height: isFullscreen
+            ? '100dvh'
+            : 'calc(100dvh - 49px - var(--header-height, 76px))',
+        }}
       >
+        {isFullscreen && (
+          <button
+            className="absolute right-2 top-2 z-30 rounded-lg bg-black/80 px-3 py-2 text-white"
+            onClick={toggleFullscreen}
+          >
+            Exit
+          </button>
+        )}
         {/* Only show loading when actually loading the game (not when showing signup prompt or error) */}
         {isLoading && !showSignupPrompt && !hasError && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-black">
@@ -181,9 +226,12 @@ export function GamePlayer({ game }: GamePlayerProps) {
                 </svg>
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">Free Plays Used Up!</h3>
+                <h3 className="text-2xl font-bold text-white">
+                  Free Plays Used Up!
+                </h3>
                 <p className="mt-2 text-zinc-400">
-                  You&apos;ve enjoyed {FREE_PLAY_LIMIT} free games. Sign up to unlock unlimited plays and more features!
+                  You&apos;ve enjoyed {FREE_PLAY_LIMIT} free games. Sign up to
+                  unlock unlimited plays and more features!
                 </p>
               </div>
               <div className="flex w-full flex-col gap-3">
@@ -198,10 +246,13 @@ export function GamePlayer({ game }: GamePlayerProps) {
                   </Button>
                 </Link>
               </div>
-              <p className="text-xs text-zinc-500">
+              <p className="hidden sm:inline text-xs text-zinc-400">
                 Unlimited games • Save progress • Achievements • Leaderboards
               </p>
-              <Link href={`/games/${game.slug}`} className="text-xs text-zinc-600 hover:text-zinc-400">
+              <Link
+                href={`/games/${game.slug}`}
+                className="text-xs text-zinc-600 hover:text-zinc-400"
+              >
                 ← Back to game page
               </Link>
             </div>
@@ -224,7 +275,9 @@ export function GamePlayer({ game }: GamePlayerProps) {
                 </svg>
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-white">Failed to Load Game</h3>
+                <h3 className="text-lg font-semibold text-white">
+                  Failed to Load Game
+                </h3>
                 <p className="text-sm text-zinc-400">
                   There was an error loading the game. Please try again.
                 </p>
@@ -247,16 +300,25 @@ export function GamePlayer({ game }: GamePlayerProps) {
           </div>
         ) : (
           <iframe
-            src={builtIn ? "/arcade/index.html?game=" + encodeURIComponent(game.id) + "#" + game.slug : game.url}
+            src={source}
             title={game.title}
             className="border-0"
             style={{
               width: '100%',
               height: '100%',
-              maxWidth: isFullscreen ? 'calc(100vh * 16 / 9)' : 'calc((100vh - 49px) * 16 / 9)',
-              maxHeight: builtIn ? '100%' : 'calc(100vw * 9 / 16)',
+              maxWidth: local
+                ? '100%'
+                : isFullscreen
+                  ? 'calc(100vh * 16 / 9)'
+                  : 'calc((100vh - 49px) * 16 / 9)',
+              maxHeight: local ? '100%' : 'calc(100vw * 9 / 16)',
             }}
-            sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
+            referrerPolicy="no-referrer"
+            sandbox={
+              local
+                ? 'allow-scripts allow-same-origin allow-pointer-lock'
+                : 'allow-scripts allow-pointer-lock'
+            }
             allow="gamepad; autoplay; fullscreen"
             onLoad={handleIframeLoad}
             onError={handleIframeError}

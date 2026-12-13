@@ -8,7 +8,7 @@ import { generateToken, sendVerificationEmail } from '@/lib/email';
 export async function POST() {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
 
     if (!sessionToken) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
@@ -64,7 +64,7 @@ export async function POST() {
     });
 
     // Send verification email
-    await sendVerificationEmail(user.email, token);
+    if(!await sendVerificationEmail(user.email, token))return NextResponse.json({error:'Verification email unavailable.'},{status:503});
 
     return NextResponse.json({
       success: true,

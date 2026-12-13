@@ -10,7 +10,7 @@ export async function PATCH(
 ) {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
 
     if (!sessionToken) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
@@ -62,7 +62,7 @@ export async function DELETE(
 ) {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session')?.value;
+    const sessionToken = cookieStore.get('playforge_session')?.value;
 
     if (!sessionToken) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

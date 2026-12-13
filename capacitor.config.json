@@ -1,0 +1,8 @@
+{
+  "appId": "com.playforge.indiehub",
+  "appName": "PlayForge",
+  "webDir": "mobile-dist",
+  "backgroundColor": "#0e0e15",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

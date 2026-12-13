@@ -1,3 +1,4 @@
+import { beginChallenge } from '@/lib/challenge';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
@@ -126,6 +127,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Create session
+    if(user.twoFactorEnabled){
+      await beginChallenge(user);
+      return NextResponse.redirect(new URL('/verify-2fa', request.url));
+    }
     const sessionToken = await createSession(user.id);
 
     // Set session cookie (must match SESSION_COOKIE in auth.ts)

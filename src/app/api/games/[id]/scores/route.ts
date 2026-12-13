@@ -1,3 +1,4 @@
+import { checkRateLimit,getClientIP } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
@@ -11,12 +12,12 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
     const { searchParams } = new URL(request.url);
-    const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 100);
-    const offset = parseInt(searchParams.get('offset') || '0');
+    const limit = Math.max(1,Math.min(parseInt(searchParams.get('limit') || '10')||10,100));
+    const offset = Math.max(0,Math.min(parseInt(searchParams.get('offset') || '0')||0,100000));
 
     // Verify game exists
     const game = await prisma.game.findUnique({
-      where: { id },
+      where: { id, hidden:false },
       select: { id: true, slug: true, title: true },
     });
 
@@ -84,11 +85,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 // POST /api/games/[id]/scores - Submit a new score
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
+    const quota=await checkRateLimit(getClientIP(request),'/scores');
+    if(!quota.allowed)return NextResponse.json({error:'Too many attempts. Try again later.'},{status:429});
     const { id } = await params;
     const body = await request.json();
 
     // Validate required fields
-    if (typeof body.score !== 'number' || body.score < 0) {
+    if (!Number.isSafeInteger(body?.score) || body.score < 0 || body.score > 2147483647 ||
+      (body.wave != null && (!Number.isInteger(body.wave)||body.wave<0||body.wave>100000)) ||
+      (body.playerName != null && (typeof body.playerName!=='string'||body.playerName.length>32)) ||
+      JSON.stringify(body.metadata??null).length>2048) {
       return NextResponse.json(
         { error: 'Invalid score' },
         { status: 400 }
@@ -97,7 +103,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // Verify game exists
     const game = await prisma.game.findUnique({
-      where: { id },
+      where: { id, hidden:false },
       select: { id: true, slug: true, title: true },
     });
 

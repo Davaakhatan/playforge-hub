@@ -54,14 +54,14 @@
     section {
       display: grid;
       gap: 5px;
-      width: min(97vw, 72vh, 540px);
+      width: min(97vw, min(72vh, calc(100dvh - 155px)), 540px);
       aspect-ratio: 1;
       grid-template-columns: repeat(4, 1fr);
     }
     section button {
       padding: 0;
       background: #291c47;
-      font-size: min(9vw, 8vh);
+      font-size: min(9vw, 7vh);
       user-select: none;
     }
     section button:disabled {

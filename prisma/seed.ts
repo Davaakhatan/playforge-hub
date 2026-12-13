@@ -8,19 +8,15 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Starting seed...');
 
-  // Create admin user
-  const adminPassword = await bcrypt.hash('admin123', 12);
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@playforge.local' },
-    update: {},
-    create: {
-      username: 'admin',
-      email: 'admin@playforge.local',
-      passwordHash: adminPassword,
-      role: 'ADMIN',
-    },
-  });
-  console.log('Created admin user:', admin.username);
+  // Explicit opt-in only, with no updates or promotions of existing users.
+  const {SEED_ADMIN_EMAIL,SEED_ADMIN_PASSWORD}=process.env;
+  if(SEED_ADMIN_EMAIL && SEED_ADMIN_PASSWORD){
+    if(SEED_ADMIN_PASSWORD.length<16)throw Error('Use a longer seed password');
+    await prisma.user.upsert({
+      where:{email:SEED_ADMIN_EMAIL},update:{},
+      create:{username:'admin',email:SEED_ADMIN_EMAIL,passwordHash:await bcrypt.hash(SEED_ADMIN_PASSWORD,12),role:'ADMIN'}
+    });
+  }
 
   await syncArcade(prisma);
   const achievements = [

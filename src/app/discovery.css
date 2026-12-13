@@ -500,3 +500,15 @@ article .save {
     font-size: 13px;
   }
 }
+/* Keep the game visible above the touch controls in landscape. */
+@media(max-height:540px),(max-width:850px){
+ body:has(.playScreen) .hubHead,body:has(.playScreen) footer{display:none}
+ .playScreen{--header-height:0px}
+ .playScreen>div:first-child{padding-inline:10px}
+ .playScreen>div:first-child>div:first-child{gap:10px}
+}
+@media (max-width:680px){
+ .chips{scrollbar-width:none}
+ .tools select,.tools button{min-height:42px}
+ .spotInfo{padding-top:165px}
+}

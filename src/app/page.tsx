@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import studio from '../../catalog/studio.json';
 import { Discovery } from './Discovery';
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,8 @@ export default async function HomePage() {
     <Discovery
       games={games.map(({ _count, tags, ...g }) => ({
         ...g,
+        shortDescription: g.slug==='zombie-quarantine' && g.shortDescription.startsWith('ight through') ? 'F'+g.shortDescription : g.shortDescription,
+        thumbnail:studio.find(item=>item.slug===g.slug)?.thumbnail || g.thumbnail,
         tags: JSON.parse(tags) as string[],
         rating: averages.get(g.id) ?? 0,
         reviews: _count.reviews,

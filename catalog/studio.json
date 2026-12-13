@@ -1,0 +1,211 @@
+[
+  {
+    "slug": "zombie-quarantine",
+    "title": "Zombie Quarantine",
+    "tags": [
+      "action",
+      "survival",
+      "zombie"
+    ],
+    "shortDescription": "Fight through five boss checkpoints and escape the quarantine zone.",
+    "longDescription": "Move with WASD. Aim and fire with a pointer, dash with Shift and use Q for a can.",
+    "featured": true,
+    "thumbnail": "/covers/zombie-quarantine.webp",
+    "url": "/studio/zombie-quarantine/index.html"
+  },
+  {
+    "slug": "one-more-room",
+    "title": "One More Room",
+    "tags": [
+      "action",
+      "roguelite"
+    ],
+    "shortDescription": "Clear rooms, collect upgrades and decide when to cash out.",
+    "longDescription": "Move to evade enemies while your hero fires automatically.",
+    "featured": true,
+    "thumbnail": "/covers/one-more-room.webp",
+    "url": "/studio/one-more-room/index.html"
+  },
+  {
+    "slug": "neon-orbit",
+    "title": "Neon Orbit",
+    "tags": [
+      "arcade",
+      "survival"
+    ],
+    "shortDescription": "Orbit a neon core and chain pickups through shifting hazards.",
+    "longDescription": "Follow the orbit and avoid incoming obstacles.",
+    "featured": true,
+    "thumbnail": "/covers/neon-orbit.webp",
+    "url": "/studio/neon-orbit/index.html"
+  },
+  {
+    "slug": "hex-merge",
+    "title": "Hex Merge",
+    "tags": [
+      "puzzle",
+      "merge"
+    ],
+    "shortDescription": "Combine matching hexes and build a high-scoring chain.",
+    "longDescription": "Choose a mode and tap the board to merge tiles.",
+    "featured": true,
+    "thumbnail": "/covers/hex-merge.webp",
+    "url": "/studio/hex-merge/index.html"
+  },
+  {
+    "slug": "space-station-escape",
+    "title": "Space Station Escape",
+    "tags": [
+      "adventure",
+      "platformer"
+    ],
+    "shortDescription": "Recover missing parts and escape a failing space station.",
+    "longDescription": "Move with arrows, jump across platforms and collect all parts before reaching the exit.",
+    "featured": true,
+    "thumbnail": "/covers/space-station-escape.webp",
+    "url": "/studio/space-station-escape/index.html"
+  },
+  {
+    "slug": "space-shooter",
+    "title": "Space Shooter",
+    "tags": [
+      "action",
+      "arcade"
+    ],
+    "shortDescription": "Survive waves of ships, meteors and bosses.",
+    "longDescription": "Move with arrows or WASD and press Space to fire.",
+    "featured": true,
+    "thumbnail": "/covers/space-shooter.webp",
+    "url": "/studio/space-shooter/index.html"
+  },
+  {
+    "slug": "drop-dive",
+    "title": "Drop Dive",
+    "tags": [
+      "arcade",
+      "runner"
+    ],
+    "shortDescription": "Cut between five lanes and chain shards into slipstreams.",
+    "longDescription": "Move left and right. Trigger phase drift with Space when charged.",
+    "featured": false,
+    "thumbnail": "/covers/drop-dive.webp",
+    "url": "/studio/drop-dive/index.html"
+  },
+  {
+    "slug": "streak-match",
+    "title": "Streak Match",
+    "tags": [
+      "puzzle",
+      "education"
+    ],
+    "shortDescription": "Race against the clock with four study decks and two modes.",
+    "longDescription": "Tap pairs or choose answers to keep your streak alive.",
+    "featured": false,
+    "thumbnail": "/covers/streak-match.webp",
+    "url": "/studio/streak-match/index.html"
+  },
+  {
+    "slug": "graveyard-defense",
+    "title": "Graveyard Defense",
+    "tags": [
+      "strategy",
+      "defense"
+    ],
+    "shortDescription": "Build a defense along the path and hold out against the undead.",
+    "longDescription": "Choose towers by range and firing speed, place them and start a wave.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-defense.webp",
+    "url": "/studio/graveyard-defense/index.html"
+  },
+  {
+    "slug": "graveyard-horror",
+    "title": "Graveyard Horror",
+    "tags": [
+      "adventure",
+      "survival"
+    ],
+    "shortDescription": "Keep your lantern burning and hide from roaming spirits.",
+    "longDescription": "Move with WASD, sprint with Shift and hide with E.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-horror.webp",
+    "url": "/studio/graveyard-horror/index.html"
+  },
+  {
+    "slug": "graveyard-platformer",
+    "title": "Graveyard Platformer",
+    "tags": [
+      "adventure",
+      "platformer"
+    ],
+    "shortDescription": "Gather lost souls and reach the cemetery gate.",
+    "longDescription": "Move left and right, then jump twice to reach high platforms.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-platformer.webp",
+    "url": "/studio/graveyard-platformer/index.html"
+  },
+  {
+    "slug": "graveyard-puzzle",
+    "title": "Graveyard Puzzle",
+    "tags": [
+      "puzzle",
+      "casual"
+    ],
+    "shortDescription": "Restore increasingly complex patterns in a moonlit graveyard.",
+    "longDescription": "Select two stones to swap their positions until the left grid matches the right.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-puzzle.webp",
+    "url": "/studio/graveyard-puzzle/index.html"
+  },
+  {
+    "slug": "graveyard-roguelike",
+    "title": "Graveyard Roguelike",
+    "tags": [
+      "action",
+      "roguelite"
+    ],
+    "shortDescription": "Descend into deeper rooms and spend your gold on healing.",
+    "longDescription": "Move with WASD and use Space to strike nearby enemies.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-roguelike.webp",
+    "url": "/studio/graveyard-roguelike/index.html"
+  },
+  {
+    "slug": "graveyard-runner",
+    "title": "Graveyard Runner",
+    "tags": [
+      "arcade",
+      "runner"
+    ],
+    "shortDescription": "Dodge obstacles and stack power-ups on an endless run.",
+    "longDescription": "Jump with Space and slide with Down.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-runner.webp",
+    "url": "/studio/graveyard-runner/index.html"
+  },
+  {
+    "slug": "graveyard-shooter",
+    "title": "Graveyard Shooter",
+    "tags": [
+      "action",
+      "survival"
+    ],
+    "shortDescription": "Fight through escalating waves in a haunted arena.",
+    "longDescription": "Move with WASD and tap to aim and fire.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-shooter.webp",
+    "url": "/studio/graveyard-shooter/index.html"
+  },
+  {
+    "slug": "graveyard-tycoon",
+    "title": "Graveyard Tycoon",
+    "tags": [
+      "strategy",
+      "simulation"
+    ],
+    "shortDescription": "Design a profitable cemetery and grow its reputation.",
+    "longDescription": "Pick a shop item and tap an empty plot. Balance daily income with maintenance.",
+    "featured": false,
+    "thumbnail": "/covers/graveyard-tycoon.webp",
+    "url": "/studio/graveyard-tycoon/index.html"
+  }
+]

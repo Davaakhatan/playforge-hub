@@ -117,6 +117,7 @@ export async function getUserInfo(
   // Normalize user info across providers
   switch (provider) {
     case 'google':
+      if(!data.verified_email && !data.email_verified)throw Error('Unverified email');
       return {
         id: data.id,
         email: data.email,
@@ -125,8 +126,8 @@ export async function getUserInfo(
       };
     case 'github':
       // GitHub may not return email in user info, need separate request
-      let email = data.email;
-      if (!email) {
+      let email = '';
+      {
         const emailsResponse = await fetch('https://api.github.com/user/emails', {
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -135,8 +136,8 @@ export async function getUserInfo(
         });
         if (emailsResponse.ok) {
           const emails = await emailsResponse.json();
-          const primaryEmail = emails.find((e: { primary: boolean }) => e.primary);
-          email = primaryEmail?.email || emails[0]?.email;
+          const primaryEmail = emails.find((e: { primary: boolean; verified:boolean }) => e.primary && e.verified);
+          email = primaryEmail?.email || '';
         }
       }
       return {
@@ -146,6 +147,7 @@ export async function getUserInfo(
         avatar: data.avatar_url,
       };
     case 'discord':
+      if(data.verified!==true)throw Error('Unverified email');
       return {
         id: data.id,
         email: data.email,

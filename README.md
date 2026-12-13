@@ -1,29 +1,28 @@
-# Playforge
+# PlayForge 2.0
 
-A centralized launcher and discovery hub for indie games - a lightweight "mini-Steam" for web and indie builds.
+Play 16 Phaser games and eight arcade games, including Circuit Bloom and Frost Trail. Search with `/`, open shortcuts with `?`, and share a filtered catalog by URL. Favorites, history and best scores stay on the device. Leaderboard results are client-reported and suitable for casual play.
 
-**Live Demo:** [playforge-hub-jcot.vercel.app](https://playforge-hub-jcot.vercel.app)
+![Desktop catalog](docs/web-v2.webp)
 
-## Arcade upgrade
+## Game assets and rollout
 
-![PlayForge arcade on desktop](docs/arcade.webp)
+Use Node 22, npm and tar. Development, web builds and mobile sync bundle the public playforge-games commit pinned in `scripts/games.mjs`. To build offline after installing dependencies, set `GAME_SOURCE=../playforge-games` to a local checkout at that revision. Covers ship in this repository.
 
-The six bundled games run from `public/arcade`. After deploying the assets, run
-`npm run db:arcade` from a checkout with dependencies installed and
-`DATABASE_URL` exported for the target PostgreSQL database. This command is
-separate from the development seed and creates no accounts. It adds missing
-games and replaces demo metadata only where both the slug and original
-placeholder URL match. Existing game IDs, visibility, custom URLs, reviews
-and play history are preserved. Re-running it leaves upgraded entries alone.
+On Vercel production, `npm run build` runs a catalog transaction after compilation and before deployment. Set `PLAYFORGE_SYNC=off` to skip it. A cancelled deployment after this step may still have updated the catalog. For other hosts, run `npm run db:arcade` with the target DATABASE_URL exported and the schema installed. This adds missing games and updates known placeholders while preserving IDs, visibility and player data. The web player uses bundled builds and covers for recognized studio slugs even when their database URLs are older.
 
-Search, filters and sort state are shareable in the URL. Saved and Recent
-use the current browser's library. Press `/` to search or `?` for shortcuts.
-In the arcade, press Escape or P to pause. Best scores stay on this device.
-Players can post a result to a game's leaderboard after a round. These scores
-are client reported and intended for casual play.
+## Android and iOS
 
-To test against a disposable PostgreSQL database, run `npx prisma db push`,
-`npm run db:arcade`, then `npx playwright test arcade home games` with Chromium installed.
+[Mobile preview](docs/mobile-v2.webp)
+
+Run `npm ci` then `npm run mobile:sync`. This generates local Capacitor projects with app ID `com.playforge.indiehub`, icons, and all 24 games. The offline library keeps its own saves and recent games. Web accounts and online community features remain on the website.
+
+- Open `npx cap open android` in Android Studio or run `cd android && ./gradlew assembleDebug` with the Android SDK and JDK installed.
+- On macOS, use `npx cap open ios` with Xcode and select your signing team.
+- Re-run sync after content changes. Generated projects are ignored by Git. Keep signing keys outside the repository and persist any custom native configuration before regenerating.
+
+## Verification
+
+Run `npm run test:run` and `npm run lint`. For browser tests use a disposable PostgreSQL database, run `npx prisma db push`, `npm run db:arcade`, and `npx playwright test` with Chromium installed.
 
 ## Features
 
@@ -74,7 +73,7 @@ To test against a disposable PostgreSQL database, run `npx prisma db push`,
 
 ### Prerequisites
 
-- Node.js 20.19+
+- Node.js 22 and tar
 - npm
 - Neon account (for PostgreSQL)
 
@@ -82,7 +81,7 @@ To test against a disposable PostgreSQL database, run `npx prisma db push`,
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Setup environment
 cp .env.production.example .env
@@ -98,10 +97,11 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Default Admin Account
+### Administration and email
 
-- Email: `admin@playforge.local`
-- Password: `admin123`
+The seed creates an administrator only when SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (at least 16 characters) are provided. Disable or rotate any old development administrator before launch. Existing accounts are never promoted by this seed.
+
+For verification and password recovery, set RESEND_API_KEY, EMAIL_FROM and the HTTPS NEXT_PUBLIC_APP_URL. Use a verified sender.
 
 ## Environment Variables
 

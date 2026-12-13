@@ -1,3 +1,4 @@
+import { checkRateLimit,getClientIP } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, createSession, setSessionCookie } from '@/lib/auth';
@@ -5,9 +6,11 @@ import { generateToken, sendVerificationEmail } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
   try {
+    const quota=await checkRateLimit(getClientIP(request),'/api/auth/register');
+    if(!quota.allowed)return NextResponse.json({error:'Too many attempts. Try again later.'},{status:429});
     const { username, email, password } = await request.json();
 
-    if (!username || !email || !password) {
+    if (typeof username!=='string'||!username.trim()||username.length>48||typeof email!=='string'||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||Buffer.byteLength(password)>72) {
       return NextResponse.json(
         { error: 'Username, email, and password are required' },
         { status: 400 }
@@ -57,10 +60,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Send verification email (don't block on this)
-    sendVerificationEmail(email, verificationToken).catch((err) => {
-      console.error('Failed to send verification email:', err);
-    });
+    const sent=await sendVerificationEmail(email,verificationToken);
 
     // Create session
     const sessionId = await createSession(user.id);
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
         role: user.role,
         emailVerified: false,
       },
-      message: 'Account created. Please check your email to verify your account.',
+      message: !sent?'Account created. Verification email is unavailable.':'Account created. Please check your email to verify your account.',
     });
   } catch (error) {
     console.error('Registration error:', error);

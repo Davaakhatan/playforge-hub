@@ -14,32 +14,20 @@ interface EmailOptions {
   text?: string;
 }
 
-// Stub for email sending - in production, replace with actual email service
+export function emailConfigured(){
+ return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.NEXT_PUBLIC_APP_URL?.startsWith('https://'));
+}
+
 export async function sendEmail(options: EmailOptions): Promise<boolean> {
-  // In development, log the email instead of sending
-  if (process.env.NODE_ENV === 'development') {
-    console.log('=============== EMAIL ===============');
-    console.log('To:', options.to);
-    console.log('Subject:', options.subject);
-    console.log('HTML:', options.html);
-    console.log('=====================================');
-    return true;
-  }
-
-  // In production, integrate with your email provider
-  // Example with SendGrid:
-  // const sgMail = require('@sendgrid/mail');
-  // sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-  // await sgMail.send({
-  //   to: options.to,
-  //   from: process.env.EMAIL_FROM,
-  //   subject: options.subject,
-  //   html: options.html,
-  //   text: options.text,
-  // });
-
-  console.log('Email would be sent in production:', options.to);
-  return true;
+ if(!emailConfigured())return false;
+ try{
+ const response=await fetch('https://api.resend.com/emails',{
+ method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+ headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},
+ body:JSON.stringify({...options,from:process.env.EMAIL_FROM})
+ });
+ return response.ok;
+ }catch{return false;}
 }
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';

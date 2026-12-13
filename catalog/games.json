@@ -141,5 +141,51 @@
     "developer": "Playforge",
     "version": "1.0",
     "featured": true
+  },
+  {
+    "id": "7",
+    "slug": "circuit-bloom",
+    "title": "Circuit Bloom",
+    "shortDescription": "Restore power to eight increasingly tangled circuits.",
+    "longDescription": "Light every tile. Each switch also flips its neighbors above, below, left and right.",
+    "thumbnail": "/arcade/circuit-bloom.webp",
+    "screenshots": [],
+    "tags": [
+      "puzzle",
+      "logic"
+    ],
+    "size": "mini",
+    "type": "web-embed",
+    "releaseStatus": "released",
+    "url": "/arcade/index.html#circuit-bloom",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "2.0",
+    "featured": false
+  },
+  {
+    "id": "8",
+    "slug": "frost-trail",
+    "title": "Frost Trail",
+    "shortDescription": "Lead a fox across five islands of melting ice.",
+    "longDescription": "Tap adjacent ice or use the arrow keys. Visit every tile once and reach the star last. Undo or reset if you get stuck.",
+    "thumbnail": "/arcade/frost-trail.webp",
+    "screenshots": [],
+    "tags": [
+      "puzzle",
+      "adventure"
+    ],
+    "size": "mini",
+    "type": "web-embed",
+    "releaseStatus": "released",
+    "url": "/arcade/index.html#frost-trail",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "2.0",
+    "featured": false
   }
 ]
