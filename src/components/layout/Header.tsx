@@ -1,45 +1,61 @@
+'use client';
 import Link from 'next/link';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import {
+  Gamepad2,
+  Sun,
+  Moon,
+  Monitor,
+  Compass,
+  Library,
+  Layers,
+  Trophy,
+} from 'lucide-react';
 import { UserMenu } from '@/components/auth/UserMenu';
-import { ThemeToggle } from '@/features/theme';
+import { useTheme } from '@/features/theme';
 
+const links = [
+  ['/', 'Discover', Compass],
+  ['/library', 'Library', Library],
+  ['/collections', 'Collections', Layers],
+  ['/leaderboard', 'Leaderboard', Trophy],
+] as const;
 export function Header() {
+  const path = usePathname();
+  const { theme, setTheme } = useTheme();
+  const next = { light: 'system', system: 'dark', dark: 'light' } as const;
+  const Icon = { light: Sun, dark: Moon, system: Monitor }[theme];
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-opacity-80 dark:border-zinc-800 dark:bg-zinc-950/95">
-      <div className="container mx-auto flex h-20 items-center justify-between px-4">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/images/logo.png"
-            alt="Playforge"
-            width={400}
-            height={100}
-            className="h-20 w-auto invert dark:invert-0"
-            priority
-          />
+    <header className="hubHead">
+      <div className="wrap">
+        <Link href="/" className="brand">
+          <Gamepad2 size={36} strokeWidth={2.6} />
+          <span>
+            Play<b>Forge</b>
+          </span>
         </Link>
-
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-          >
-            Store
-          </Link>
-          <Link
-            href="/library"
-            className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-          >
-            Library
-          </Link>
-          <Link
-            href="/collections"
-            className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-          >
-            Collections
-          </Link>
-          <ThemeToggle />
-          <UserMenu />
+        <nav>
+          {links.map(([href, label, Glyph]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? 'page' : undefined}
+            >
+              <Glyph size={17} />
+              {label}
+            </Link>
+          ))}
         </nav>
+        <div className="flex items-center gap-2">
+          <button
+            className="p-2"
+            title={'Switch to ' + next[theme] + ' theme'}
+            onClick={() => setTheme(next[theme])}
+          >
+            <Icon size={19} />
+          </button>
+          <UserMenu />
+        </div>
       </div>
     </header>
   );

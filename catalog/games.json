@@ -3,110 +3,143 @@
     "id": "1",
     "slug": "pixel-runner",
     "title": "Pixel Runner",
-    "shortDescription": "An endless runner with retro pixel art aesthetics.",
-    "longDescription": "Pixel Runner is a fast-paced endless runner game featuring beautiful retro pixel art graphics. Dodge obstacles, collect coins, and see how far you can run! Features multiple characters, power-ups, and leaderboards.",
-    "thumbnail": "https://picsum.photos/seed/pixelrunner/640/360",
-    "screenshots": [
-      "https://picsum.photos/seed/pixelrunner1/1280/720",
-      "https://picsum.photos/seed/pixelrunner2/1280/720"
+    "shortDescription": "Sprint across neon rooftops, leap over barriers, and chase your best score in this endless runner.",
+    "longDescription": "Tap or press Space to jump. Clear each rooftop barrier as the city speeds up.",
+    "thumbnail": "/arcade/pixel-runner.webp",
+    "screenshots": [],
+    "tags": [
+      "arcade",
+      "runner",
+      "action"
     ],
-    "tags": ["arcade", "endless-runner", "pixel-art", "casual"],
     "size": "mini",
     "type": "web-embed",
     "releaseStatus": "released",
-    "url": "https://games.example.com/pixel-runner",
-    "platforms": ["web"],
-    "developer": "RetroGames Studio",
-    "releaseDate": "2025-01-10",
-    "version": "1.2.0",
+    "url": "/arcade/index.html#pixel-runner",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
     "featured": true
   },
   {
     "id": "2",
     "slug": "space-defender",
     "title": "Space Defender",
-    "shortDescription": "Defend Earth from alien invasion in this classic shooter.",
-    "longDescription": "Space Defender is a classic top-down space shooter. Control your ship, destroy waves of alien invaders, and protect humanity! Features 50 levels, boss battles, and weapon upgrades.",
-    "thumbnail": "https://picsum.photos/seed/spacedefender/640/360",
-    "screenshots": [
-      "https://picsum.photos/seed/spacedefender1/1280/720",
-      "https://picsum.photos/seed/spacedefender2/1280/720"
+    "shortDescription": "Pilot a starfighter through an incoming asteroid field.",
+    "longDescription": "Move with the arrow keys or tap a lane. Your shield clears debris in your lane. Intercept every asteroid before it reaches Earth.",
+    "thumbnail": "/arcade/space-defender.webp",
+    "screenshots": [],
+    "tags": [
+      "action",
+      "arcade",
+      "space"
     ],
-    "tags": ["shooter", "arcade", "space", "action"],
     "size": "mini",
     "type": "web-embed",
     "releaseStatus": "released",
-    "url": "https://games.example.com/space-defender",
-    "platforms": ["web"],
-    "developer": "Cosmic Games",
-    "releaseDate": "2025-02-15",
-    "version": "2.0.0",
+    "url": "/arcade/index.html#space-defender",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
     "featured": true
   },
   {
     "id": "3",
     "slug": "puzzle-quest",
     "title": "Puzzle Quest",
-    "shortDescription": "A relaxing match-3 puzzle game with RPG elements.",
-    "longDescription": "Puzzle Quest combines classic match-3 gameplay with RPG progression. Level up your character, unlock new abilities, and complete quests through hundreds of puzzles. Perfect for casual gaming sessions.",
-    "thumbnail": "https://picsum.photos/seed/puzzlequest/640/360",
-    "screenshots": [
-      "https://picsum.photos/seed/puzzlequest1/1280/720"
+    "shortDescription": "Uncover the matching crystals hidden in the ruins.",
+    "longDescription": "Flip two tiles at a time. Find all eight pairs in as few moves as possible.",
+    "thumbnail": "/arcade/puzzle-quest.webp",
+    "screenshots": [],
+    "tags": [
+      "puzzle",
+      "memory",
+      "casual"
     ],
-    "tags": ["puzzle", "match-3", "rpg", "casual", "relaxing"],
-    "size": "medium",
+    "size": "mini",
     "type": "web-embed",
     "releaseStatus": "released",
-    "url": "https://games.example.com/puzzle-quest",
-    "platforms": ["web"],
-    "developer": "Puzzle Masters",
-    "releaseDate": "2024-12-01",
-    "version": "1.5.0",
-    "featured": false
+    "url": "/arcade/index.html#puzzle-quest",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
+    "featured": true
   },
   {
     "id": "4",
     "slug": "dungeon-crawler-x",
     "title": "Dungeon Crawler X",
-    "shortDescription": "Explore procedurally generated dungeons in this roguelike.",
-    "longDescription": "Dungeon Crawler X is a challenging roguelike with procedurally generated dungeons. Each run is unique! Find loot, fight monsters, and try to reach the final boss. Permadeath makes every decision matter.",
-    "thumbnail": "https://picsum.photos/seed/dungeoncrawler/640/360",
-    "screenshots": [
-      "https://picsum.photos/seed/dungeoncrawler1/1280/720",
-      "https://picsum.photos/seed/dungeoncrawler2/1280/720",
-      "https://picsum.photos/seed/dungeoncrawler3/1280/720"
+    "shortDescription": "Find the ancient key and escape a shifting dungeon.",
+    "longDescription": "Use the arrow keys or the direction pad to collect the key and reach the door. Each step costs one point.",
+    "thumbnail": "/arcade/dungeon-crawler-x.webp",
+    "screenshots": [],
+    "tags": [
+      "adventure",
+      "strategy",
+      "puzzle"
     ],
-    "tags": ["roguelike", "dungeon-crawler", "rpg", "action", "indie"],
-    "size": "big",
-    "type": "download",
-    "releaseStatus": "early-access",
-    "url": "https://downloads.example.com/dungeon-crawler-x.zip",
-    "platforms": ["windows", "mac"],
-    "developer": "DarkForge Games",
-    "releaseDate": "2025-03-01",
-    "version": "0.8.0",
-    "featured": true
+    "size": "mini",
+    "type": "web-embed",
+    "releaseStatus": "released",
+    "url": "/arcade/index.html#dungeon-crawler-x",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
+    "featured": false
   },
   {
     "id": "5",
     "slug": "farm-life",
     "title": "Farm Life Simulator",
-    "shortDescription": "Build your dream farm in this cozy simulation game.",
-    "longDescription": "Farm Life Simulator lets you build and manage your own farm. Plant crops, raise animals, build relationships with townspeople, and expand your farming empire. A relaxing experience for all ages.",
-    "thumbnail": "https://picsum.photos/seed/farmlife/640/360",
-    "screenshots": [
-      "https://picsum.photos/seed/farmlife1/1280/720",
-      "https://picsum.photos/seed/farmlife2/1280/720"
+    "shortDescription": "Harvest ripe crops before the sun goes down.",
+    "longDescription": "Tap the golden crops to harvest. Green sprouts cost points. You have 30 seconds.",
+    "thumbnail": "/arcade/farm-life.webp",
+    "screenshots": [],
+    "tags": [
+      "casual",
+      "simulation"
     ],
-    "tags": ["simulation", "farming", "cozy", "relaxing", "management"],
-    "size": "big",
-    "type": "external",
+    "size": "mini",
+    "type": "web-embed",
     "releaseStatus": "released",
-    "url": "https://store.steampowered.com/app/example/farm-life",
-    "platforms": ["windows", "mac", "linux"],
-    "developer": "Cozy Games Co",
-    "releaseDate": "2024-10-15",
-    "version": "1.0.0",
+    "url": "/arcade/index.html#farm-life",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
     "featured": false
+  },
+  {
+    "id": "6",
+    "slug": "neon-shift",
+    "title": "Neon Shift",
+    "shortDescription": "Weave through traffic on a midnight highway.",
+    "longDescription": "Use the arrow keys or tap a lane to avoid traffic as the highway speeds up.",
+    "thumbnail": "/arcade/neon-shift.webp",
+    "screenshots": [],
+    "tags": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "size": "mini",
+    "type": "web-embed",
+    "releaseStatus": "released",
+    "url": "/arcade/index.html#neon-shift",
+    "platforms": [
+      "web"
+    ],
+    "developer": "Playforge",
+    "version": "1.0",
+    "featured": true
   }
 ]

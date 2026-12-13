@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/AuthContext';
-import { Button } from '@/components/ui/Button';
 
 export function UserMenu() {
   const { user, isLoading, logout } = useAuth();
@@ -39,14 +38,8 @@ export function UserMenu() {
   if (!user) {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/login">
-          <Button variant="ghost" size="sm">
-            Sign In
-          </Button>
-        </Link>
-        <Link href="/register">
-          <Button size="sm">Sign Up</Button>
-        </Link>
+        <Link href="/login" className="px-2 text-sm font-medium">Sign In</Link>
+        <Link href="/register" className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500">Sign Up</Link>
       </div>
     );
   }

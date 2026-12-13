@@ -17,7 +17,7 @@ test.describe('Authentication', () => {
     expect(inputCount).toBeGreaterThanOrEqual(2); // At least email and password
 
     // Check for submit button
-    const submitButton = page.locator('button[type="submit"], button').first();
+    const submitButton = page.locator('main button[type="submit"]').first();
     await expect(submitButton).toBeVisible();
   });
 
@@ -42,7 +42,7 @@ test.describe('Authentication', () => {
     await page.waitForLoadState('networkidle');
 
     // Submit empty form
-    const submitButton = page.locator('button[type="submit"], button').first();
+    const submitButton = page.locator('main button[type="submit"]').first();
     await submitButton.click();
 
     // Should stay on login page
@@ -54,7 +54,7 @@ test.describe('Authentication', () => {
     await page.waitForLoadState('networkidle');
 
     // Find register link
-    const registerLink = page.locator('a[href*="register"]');
+    const registerLink = page.locator('main a[href*="register"]');
     await expect(registerLink).toBeVisible();
 
     await registerLink.click();
@@ -66,7 +66,7 @@ test.describe('Authentication', () => {
     await page.waitForLoadState('networkidle');
 
     // Find login link
-    const loginLink = page.locator('a[href*="login"]');
+    const loginLink = page.locator('main a[href*="login"]');
     await expect(loginLink).toBeVisible();
 
     await loginLink.click();
