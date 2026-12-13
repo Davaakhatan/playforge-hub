@@ -28,9 +28,9 @@ test.describe('Home Page', () => {
   test('should have working navigation links', async ({ page }) => {
     await page.goto('/');
 
-    // Check Store link exists and is clickable
-    const storeLink = page.getByRole('link', { name: /store/i });
-    await expect(storeLink).toBeVisible();
+    // Check Discover link exists and is clickable
+    const discoverLink = page.getByRole('link', { name: /discover/i });
+    await expect(discoverLink).toBeVisible();
 
     // Check Library link exists
     const libraryLink = page.getByRole('link', { name: /library/i });

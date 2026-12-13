@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PlayForge Arcade</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b0816 center/cover;
+      color: white;
+      font: 600 clamp(14px, 2vw, 18px) system-ui;
+    }
+    main {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #0d0825b8;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(100%, 900px);
+      gap: 6px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: #6535c6;
+      border: 1px solid #ffffff45;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 0.55em 1em;
+      touch-action: manipulation;
+    }
+    button:hover {
+      background: #8753f0;
+    }
+    canvas {
+      width: min(100%, 145vh, 1000px);
+      aspect-ratio: 16/9;
+      min-height: 0;
+      touch-action: none;
+      border: 1px solid #ffffff45;
+      border-radius: 12px;
+    }
+    section {
+      display: grid;
+      gap: 5px;
+      width: min(97vw, 72vh, 540px);
+      aspect-ratio: 1;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    section button {
+      padding: 0;
+      background: #291c47;
+      font-size: min(9vw, 8vh);
+      user-select: none;
+    }
+    section button:disabled {
+      opacity: 0.58;
+    }
+    article {
+      position: fixed;
+      inset: 0;
+      background: #09041ed6;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      padding: 15px;
+    }
+    h1 {
+      font-size: clamp(25px, 6vw, 58px);
+      letter-spacing: -0.045em;
+      margin: 0;
+    }
+    p {
+      max-width: 520px;
+      font-weight: 450;
+      line-height: 1.5;
+    }
+    article button {
+      justify-self: center;
+      padding: 0.8em 2em;
+    }
+    [hidden] {
+      display: none;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+    }
+    #hint {
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+  <main>
+    <header>
+      <span id="score"></span><span id="best"></span
+      ><button id="pause">Pause</button>
+    </header>
+    <canvas width="800" height="450" hidden></canvas>
+    <section hidden></section>
+    <nav hidden aria-label="Move"></nav>
+    <div id="hint"></div>
+  </main>
+  <article>
+    <h1></h1>
+    <p></p>
+    <button id="start" autofocus>Start game</button
+    ><button id="submit" hidden style="margin-top: 12px">
+      Post score to leaderboard
+    </button>
+  </article>
+  <script src="games.js"></script>
+</html>

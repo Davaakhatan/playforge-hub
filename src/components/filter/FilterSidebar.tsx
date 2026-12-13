@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 interface FilterSidebarProps {
@@ -27,7 +27,6 @@ const statusOptions = [
 ];
 
 export function FilterSidebar({ tags, className }: FilterSidebarProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const selectedSizes = searchParams.getAll('size');
@@ -46,14 +45,14 @@ export function FilterSidebar({ tags, className }: FilterSidebarProps) {
       params.append(key, value);
     }
 
-    router.push(`/?${params.toString()}`);
+    window.history.replaceState(null, '', `/?${params.toString()}`);
   };
 
   const clearFilters = () => {
     const params = new URLSearchParams();
     const search = searchParams.get('search');
     if (search) params.set('search', search);
-    router.push(`/?${params.toString()}`);
+    window.history.replaceState(null, '', `/?${params.toString()}`);
   };
 
   const hasFilters = selectedSizes.length > 0 || selectedTypes.length > 0 ||
@@ -129,7 +128,7 @@ export function FilterSidebar({ tags, className }: FilterSidebarProps) {
         <div>
           <h3 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-white">Tags</h3>
           <div className="flex flex-wrap gap-2">
-            {tags.slice(0, 15).map((tag) => (
+            {tags.map((tag) => (
               <button
                 key={tag}
                 onClick={() => toggleFilter('tag', tag)}

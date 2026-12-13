@@ -4,13 +4,34 @@ A centralized launcher and discovery hub for indie games - a lightweight "mini-S
 
 **Live Demo:** [playforge-hub-jcot.vercel.app](https://playforge-hub-jcot.vercel.app)
 
+## Arcade upgrade
+
+![PlayForge arcade on desktop](docs/arcade.webp)
+
+The six bundled games run from `public/arcade`. After deploying the assets, run
+`npm run db:arcade` from a checkout with dependencies installed and
+`DATABASE_URL` exported for the target PostgreSQL database. This command is
+separate from the development seed and creates no accounts. It adds missing
+games and replaces demo metadata only where both the slug and original
+placeholder URL match. Existing game IDs, visibility, custom URLs, reviews
+and play history are preserved. Re-running it leaves upgraded entries alone.
+
+Search, filters and sort state are shareable in the URL. Saved and Recent
+use the current browser's library. Press `/` to search or `?` for shortcuts.
+In the arcade, press Escape or P to pause. Best scores stay on this device.
+Players can post a result to a game's leaderboard after a round. These scores
+are client reported and intended for casual play.
+
+To test against a disposable PostgreSQL database, run `npx prisma db push`,
+`npm run db:arcade`, then `npx playwright test arcade home games` with Chromium installed.
+
 ## Features
 
 ### Core
 - **Game Catalog**: Browse and search indie games with advanced filtering
 - **Multiple Game Types**: Web-embed, external links, and downloads
 - **User Accounts**: Register, login, OAuth (Google, GitHub, Discord)
-- **Personal Library**: Favorites and play history synced across devices
+- **Personal Library**: Favorites and recent games in local storage
 
 ### Social
 - **Comments**: Threaded comments with likes and replies
@@ -33,7 +54,7 @@ A centralized launcher and discovery hub for indie games - a lightweight "mini-S
 
 ### UX
 - **Dark/Light Theme**: Toggle between themes
-- **Mobile Responsive**: Full mobile support with drawer filters
+- **Mobile Responsive**: Responsive game cards and expandable filters
 - **Screenshot Gallery**: Lightbox with keyboard navigation
 - **PWA Ready**: Installable as progressive web app
 
@@ -53,7 +74,7 @@ A centralized launcher and discovery hub for indie games - a lightweight "mini-S
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+
 - npm
 - Neon account (for PostgreSQL)
 
@@ -64,7 +85,7 @@ A centralized launcher and discovery hub for indie games - a lightweight "mini-S
 npm install
 
 # Setup environment
-cp .env.example .env
+cp .env.production.example .env
 # Add your DATABASE_URL from Neon
 
 # Setup database

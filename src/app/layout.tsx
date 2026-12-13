@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/space-grotesk/index.css';
 import './globals.css';
+import './discovery.css';
 import { Header, Footer } from '@/components/layout';
 import { LibraryProvider } from '@/features/library/LibraryContext';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ThemeProvider } from '@/features/theme';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
@@ -56,8 +57,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen antialiased`}>
+    <html className="dark" lang="en" suppressHydrationWarning>
+      <body className={`min-h-screen antialiased`}>
         <ThemeProvider>
           <AuthProvider>
             <LibraryProvider>

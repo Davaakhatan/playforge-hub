@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import type { GameEntry } from '@/types';
 import { Button } from '@/components/ui/Button';
@@ -23,39 +23,22 @@ export function GamePlayer({ game }: GamePlayerProps) {
   const { recordPlay } = useLibrary();
   const { user, isLoading: authLoading } = useAuth();
 
-  // Check play count on mount
+  const recorded = useRef('');
+  const [checked, setChecked] = useState(false);
+  const builtIn = game.url.startsWith('/arcade/index.html#');
+
   useEffect(() => {
     if (authLoading) return;
-
-    // Logged in users have unlimited plays
-    if (user) {
-      setShowSignupPrompt(false);
-      return;
-    }
-
-    // Check localStorage for anonymous play count
-    const storedCount = parseInt(localStorage.getItem(PLAY_COUNT_KEY) || '0', 10);
-    setPlayCount(storedCount);
-
-    if (storedCount >= FREE_PLAY_LIMIT) {
-      setShowSignupPrompt(true);
-    }
-  }, [user, authLoading]);
-
-  // Record play when component mounts (only if allowed) - runs once
-  useEffect(() => {
-    if (authLoading) return;
-    if (showSignupPrompt) return;
-
-    // Record in library
+    const count = Number(localStorage.getItem(PLAY_COUNT_KEY)) || 0;
+    const blocked = !user && count >= FREE_PLAY_LIMIT && recorded.current !== game.id;
+    setShowSignupPrompt(blocked);
+    setChecked(true);
+    if (blocked || recorded.current === game.id) return;
+    recorded.current = game.id;
     recordPlay(game.id);
-
-    // Increment play count for anonymous users (only once per game load)
     if (!user) {
-      const currentCount = parseInt(localStorage.getItem(PLAY_COUNT_KEY) || '0', 10);
-      const newCount = currentCount + 1;
-      localStorage.setItem(PLAY_COUNT_KEY, newCount.toString());
-      setPlayCount(newCount);
+      localStorage.setItem(PLAY_COUNT_KEY, String(count + 1));
+      setPlayCount(count + 1);
     }
 
     // Track play count in database
@@ -64,8 +47,7 @@ export function GamePlayer({ game }: GamePlayerProps) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'play' }),
     }).catch(console.error);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.id, authLoading]);
+  }, [game.id, authLoading, user, recordPlay]);
 
   const toggleFullscreen = async () => {
     const gameContainer = document.getElementById('game-container');
@@ -102,7 +84,7 @@ export function GamePlayer({ game }: GamePlayerProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-black">
+    <div className="flex flex-col bg-black">
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2">
         <div className="flex items-center gap-4">
@@ -133,7 +115,7 @@ export function GamePlayer({ game }: GamePlayerProps) {
               {FREE_PLAY_LIMIT - playCount} free {FREE_PLAY_LIMIT - playCount === 1 ? 'play' : 'plays'} left
             </span>
           )}
-          <Button variant="ghost" size="sm" onClick={toggleFullscreen}>
+          <Button variant="ghost" size="sm" aria-label="Toggle fullscreen" onClick={toggleFullscreen}>
             {isFullscreen ? (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -169,7 +151,7 @@ export function GamePlayer({ game }: GamePlayerProps) {
       <div
         id="game-container"
         className="relative flex items-center justify-center bg-black"
-        style={{ height: isFullscreen ? '100vh' : 'calc(100vh - 49px)' }}
+        style={{ height: isFullscreen ? '100vh' : 'calc(100dvh - 49px - var(--header-height, 76px))' }}
       >
         {/* Only show loading when actually loading the game (not when showing signup prompt or error) */}
         {isLoading && !showSignupPrompt && !hasError && (
@@ -181,7 +163,7 @@ export function GamePlayer({ game }: GamePlayerProps) {
           </div>
         )}
 
-        {showSignupPrompt ? (
+        {!checked ? null : showSignupPrompt ? (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/95">
             <div className="flex max-w-md flex-col items-center gap-6 rounded-2xl bg-zinc-900 p-8 text-center">
               <div className="rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 p-4">
@@ -265,14 +247,14 @@ export function GamePlayer({ game }: GamePlayerProps) {
           </div>
         ) : (
           <iframe
-            src={game.url}
+            src={builtIn ? "/arcade/index.html?game=" + encodeURIComponent(game.id) + "#" + game.slug : game.url}
             title={game.title}
             className="border-0"
             style={{
               width: '100%',
               height: '100%',
               maxWidth: isFullscreen ? 'calc(100vh * 16 / 9)' : 'calc((100vh - 49px) * 16 / 9)',
-              maxHeight: 'calc(100vw * 9 / 16)',
+              maxHeight: builtIn ? '100%' : 'calc(100vw * 9 / 16)',
             }}
             sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
             allow="gamepad; autoplay; fullscreen"
