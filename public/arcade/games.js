@@ -73,6 +73,7 @@ function overlay(label, message, button) {
   modal.hidden = false;
   $('h1').textContent = label;
   $('p').textContent = message;
+  $('#retry').hidden = !resume;
   start.textContent = button;
   start.focus();
 }
@@ -115,6 +116,11 @@ function pause() {
   overlay('Paused', instructions, 'Resume');
 }
 $('#pause').onclick = pause;
+$('#retry').onclick = () => {
+  resume = false;
+  start.click();
+};
+window.addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
@@ -134,6 +140,8 @@ start.onclick = () => {
     $('nav').replaceChildren();
     $('#hint').textContent = instructions;
     score(0);
+    board.hidden = canvas.hidden = $('nav').hidden = true;
+    canvas.onpointerdown = null;
     tick = null;
     move = null;
     init();
@@ -176,7 +184,7 @@ function memory() {
   while (deck.length) {
     const symbol = deck.splice(random(deck.length), 1)[0];
     const button = tile(board, '?', () => {
-      if (wait > 0 || first === button) return;
+      if (!playing || wait > 0 || first === button) return;
       button.textContent = symbol;
       if (!first) {
         first = button;
@@ -186,7 +194,10 @@ function memory() {
       if (first.textContent === symbol) {
         first.disabled = button.disabled = true;
         first = null;
-        if (--remaining === 0) finish('All pairs found');
+        remaining--;
+        $('#hint').textContent =
+          8 - remaining + ' / 8 pairs · ' + (100 - points) + ' attempts';
+        if (!remaining) finish('All pairs found');
       } else {
         second = button;
         wait = 0.72;
@@ -203,10 +214,12 @@ function memory() {
 function farm() {
   board.hidden = false;
   let time = 30,
+    combo = 0,
     next = 0;
   for (let i = 0; i < 16; i++) {
     const crop = tile(board, '🌱', () => {
-      score(points + (crop.textContent === '🌾' ? 2 : -1));
+      combo = crop.textContent === '🌾' ? combo + 1 : 0;
+      score(points + (combo ? (combo % 5 === 0 ? 5 : 2) : -1));
       crop.textContent = '🌱';
     });
   }
@@ -219,7 +232,10 @@ function farm() {
       next = 0.25 + time / 85;
     }
     $('#hint').textContent =
-      Math.max(0, Math.ceil(time)) + 's left · Wheat +2 · Sprout −1';
+      Math.max(0, Math.ceil(time)) +
+      's left · Chain ' +
+      combo +
+      ' · Every fifth +5 · Sprout −1';
     if (time <= 0) finish('Harvest complete');
   };
 }
@@ -248,7 +264,10 @@ function dungeon() {
               : walls.includes(i)
                 ? '🧱'
                 : '·';
-      cell.disabled = walls.includes(i);
+      const near =
+        Math.abs((i % 4) - (pos % 4)) + Math.abs((i >> 2) - (pos >> 2)) === 1;
+      cell.disabled = walls.includes(i) || !near || (locked && i === 15);
+      cell.style.boxShadow = cell.disabled ? 'none' : 'inset 0 0 0 2px #72ffe1';
     });
     $('#hint').textContent = locked
       ? 'Find the key 🔑'
@@ -289,13 +308,23 @@ function runner() {
     speed = 345,
     distance = 0;
   const skyline = Array.from({ length: 32 }, () => random(170) + 60);
+  let buffered = 0;
   move = () => {
-    if (!height) v = 720;
+    buffered = 0.115;
+    if (!height) {
+      v = 720;
+      buffered = 0;
+    }
   };
   canvas.onpointerdown = move;
   tick = (dt) => {
     distance += speed * dt;
     x -= speed * dt;
+    if (height === 0 && buffered > 0) {
+      v = 720;
+      buffered = 0;
+    }
+    buffered -= dt;
     v -= 1860 * dt;
     height = Math.max(0, height + v * dt);
     const sky = ctx.createLinearGradient(0, 0, 0, 370);
@@ -331,6 +360,12 @@ function runner() {
     else if (x < -34) {
       x = 820 + random(200);
       speed = Math.min(690, speed + 24);
+      $('#hint').textContent =
+        'Sector ' +
+        (1 + Math.floor((points + 1) / 5)) +
+        ' · ' +
+        Math.round((speed / 345) * 100) +
+        '% pace · Tap to jump';
       score(points + 1);
     }
   };
@@ -340,6 +375,7 @@ function lanes() {
   const space = slug === 'space-defender';
   let lane = 1,
     other = random(3),
+    reserve = 1,
     y = -65,
     offset = 0;
   move = (k) =>
@@ -392,7 +428,21 @@ function lanes() {
       score(points + 1);
       other = random(3);
       y = -80;
-    } else if (space ? y > 355 : hit) finish();
+      if (points % 10 === 0) reserve = 1;
+    } else if (space ? y > 355 : hit) {
+      if (!reserve) {
+        finish();
+        return;
+      }
+      reserve = 0;
+      y = -90;
+      other = random(3);
+    }
+    $('#hint').textContent =
+      (reserve ? 'Shield ready' : 'Shield spent') +
+      ' · ' +
+      (space ? 'Catch meteors' : 'Avoid traffic') +
+      ' · Recharge every 10';
   };
 }
 
@@ -402,6 +452,21 @@ function circuit() {
   const lights = Array(16).fill(true);
   let stage = 1,
     turns = 0;
+  const played = [];
+  const tools = $('nav');
+  tools.hidden = false;
+  tile(tools, 'Undo', () => {
+    if (played.length) {
+      flip(played.pop());
+      turns++;
+      paint();
+    }
+  });
+  tile(tools, 'Reset circuit', () => {
+    while (played.length) flip(played.pop());
+    turns = 0;
+    paint();
+  });
   const tiles = lights.map((_, i) => tile(board, '', () => press(i)));
   function flip(i) {
     for (let j = 0; j < 16; j++) {
@@ -431,6 +496,7 @@ function circuit() {
       ' · Light every tile';
   }
   function setup() {
+    played.length = 0;
     turns = 0;
     lights.fill(true);
     const available = lights.map((_, i) => i);
@@ -440,6 +506,7 @@ function circuit() {
     paint();
   }
   function press(i) {
+    played.push(i);
     flip(i);
     turns++;
     paint();
@@ -496,7 +563,10 @@ function frost() {
     cells.forEach((cell, i) => {
       const here = i === trail.at(-1),
         open = route.includes(i) && !trail.includes(i);
-      cell.disabled = !open || !adjacent(i);
+      cell.disabled =
+        !open ||
+        !adjacent(i) ||
+        (i === route.at(-1) && trail.length !== route.length - 1);
       cell.style.background = here
         ? '#2457be'
         : open
@@ -519,6 +589,9 @@ function frost() {
       '/5 · ' +
       (route.length - trail.length) +
       ' tiles left · Finish on the star';
+    if (cells.every((c) => c.disabled))
+      $('#hint').textContent =
+        'Dead end · Undo your last step or reset this island';
   }
   function step(i) {
     if (!adjacent(i) || cells[i].disabled) return;

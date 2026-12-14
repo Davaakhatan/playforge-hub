@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import studio from '../../../../catalog/studio.json';
+import {useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import type { GameEntry } from '@/types';
 import { Button } from '@/components/ui/Button';
@@ -29,7 +30,8 @@ export function GamePlayer({ game }: GamePlayerProps) {
   const studioGame = studio.find((entry) => entry.slug === game.slug);
   const builtIn = game.url === '/arcade/index.html#' + game.slug;
   const local = !!studioGame || builtIn;
-  const source =
+  const query=useSearchParams()
+  const source = game.slug==='emberbound'?'/ember/index.html?hub=1'+(query.has('race')?'&race=1&rival='+encodeURIComponent(query.get('rival')||''):''):
     studioGame?.url ||
     (builtIn
       ? '/arcade/index.html?game=' +

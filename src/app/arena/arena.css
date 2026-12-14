@@ -1,0 +1,71 @@
+.arena {
+  padding-block: 24px 80px;
+  overflow-wrap: anywhere;
+}
+.arena section,
+.arena article {
+  border-radius: 20px;
+  background: #161627;
+  color: #eeeefa;
+  padding: clamp(18px, 4vw, 52px);
+  margin-bottom: 18px;
+}
+.arena section {
+  background:
+    linear-gradient(90deg, #06182bf5, #051a2cb5 50%, transparent),
+    url(/ember/moon.webp) 75% 43% / cover;
+}
+.arena h1,
+.arena h2 {
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  font-size: clamp(26px, 3vw, 42px);
+}
+.arena h1 {
+  font-size: clamp(32px, 5vw, 66px);
+}
+.arena strong {
+  color: #ffdb90;
+}
+.arena p {
+  max-width: 44ch;
+  margin: 12px 0 24px;
+}
+.arena a {
+  color: #b4acff;
+  font-weight: bold;
+}
+.arena section a,
+.arena button {
+  display: inline-block;
+  color: #18132e;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #d2bcff;
+  font-weight: bold;
+  margin: 4px;
+  cursor: pointer;
+}
+.arena section a:first-of-type {
+  background: #ffcf78;
+}
+.arena .rankings,
+.arena form {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.arena article div {
+  padding: 12px 0;
+  border-top: 1px solid #39394f;
+}
+.arena article div a {
+  margin-inline: 8px;
+}
+.arena input,
+.arena textarea {
+  background: #25253a;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}

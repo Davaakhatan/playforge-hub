@@ -101,6 +101,7 @@
       font-size: 14px;
       text-align: center;
     }
+    article {overflow:auto;place-content:safe center}section {grid-template-rows:repeat(4,1fr)} section button {min-height:0;overflow:hidden} @media(max-height:410px){main{gap:4px;padding:3px}button{padding:.3em .65em}section{width:min(60vw,calc(100dvh - 105px))}#hint{font-size:12px}article button{padding:.4em 1em}article p{margin:6px auto}article h1{font-size:24px}}
   </style>
   <main>
     <header>
@@ -114,6 +115,7 @@
   </main>
   <article>
     <h1></h1>
+    <button id="retry" hidden>Restart round</button>
     <p></p>
     <button id="start" autofocus>Start game</button
     ><button id="submit" hidden style="margin-top: 12px">

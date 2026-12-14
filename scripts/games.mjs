@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
-const revision = '4699ac6852d82e7b3b7001a67e0e18d498e8b59e';
+const revision = 'b904119ac77ea45305bfc21c13c59af38a244229';
 const catalog = JSON.parse(fs.readFileSync('catalog/studio.json', 'utf8'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-'));
 const src = path.resolve(process.env.GAME_SOURCE || tmp);
@@ -32,7 +32,8 @@ try {
     out + '/phaser-license.txt',
   );
   fs.copyFileSync(path.join(src, 'platform/runtime.js'), out + '/runtime.js');
-  for (const { slug } of catalog) {
+  for (const { slug, longDescription } of catalog) {
+    if (slug === 'emberbound') continue;
     const dir = path.join(
       src,
       slug === 'space-station-escape' ? 'space-platformer' : slug,
@@ -45,7 +46,13 @@ try {
     const parent = entry.match(/parent:\s*['"]([\w-]+)/)[1];
     fs.writeFileSync(
       dest + '/index.html',
-      html.replaceAll('GAME_SLUG', slug).replace('PARENT_ID', parent),
+      html
+        .replaceAll('GAME_SLUG', slug)
+        .replace('PARENT_ID', parent)
+        .replace(
+          'GAME_HELP',
+          longDescription.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
+        ),
     );
     await build({
       stdin: {
@@ -74,7 +81,7 @@ try {
       ],
     });
   }
-  console.log('Packaged', catalog.length, 'studio games');
+  console.log('Packaged', catalog.length - 1, 'studio games');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
