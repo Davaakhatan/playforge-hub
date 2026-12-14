@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Gamepad2,
+  Swords, Gamepad2,
   Sun,
   Moon,
   Monitor,
@@ -16,6 +16,7 @@ import { useTheme } from '@/features/theme';
 
 const links = [
   ['/', 'Discover', Compass],
+  ['/arena','Arena',Swords],
   ['/library', 'Library', Library],
   ['/collections', 'Collections', Layers],
   ['/leaderboard', 'Leaderboard', Trophy],

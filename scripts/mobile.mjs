@@ -11,7 +11,7 @@ const cap = (...args) =>
 if (!fs.existsSync('android')) cap('add', 'android');
 if (!fs.existsSync('ios')) cap('add', 'ios', '--packagemanager', 'SPM');
 fs.cpSync('mobile', dest, { recursive: true });
-for (const folder of ['arcade', 'studio', 'covers'])
+for (const folder of ['arcade', 'studio', 'covers', 'ember'])
   fs.cpSync('public/' + folder, dest + '/' + folder, { recursive: true });
 const catalog = ['studio', 'games'].flatMap((file) =>
   JSON.parse(fs.readFileSync('catalog/' + file + '.json', 'utf8')),
@@ -31,28 +31,48 @@ function updateVersion(file, pattern, replacement) {
 updateVersion(
   'android/app/build.gradle',
   /versionName "1.0"/g,
-  'versionName "2.0.0"',
+  'versionName "2.1.0"',
 );
 updateVersion(
   'ios/App/App.xcodeproj/project.pbxproj',
   /MARKETING_VERSION = 1.0;/g,
-  'MARKETING_VERSION = 2.0.0;',
+  'MARKETING_VERSION = 2.1.0;',
 );
 
 // Match the installed icon to the hub's controller mark.
 const { default: sharp } = await import('sharp');
 const { createElement } = await import('react');
 const { renderToStaticMarkup } = await import('react-dom/server');
-const {Gamepad2} = await import('lucide-react');
-async function icon(path,size,scale=0.74){
- const svg=renderToStaticMarkup(createElement(Gamepad2,{size:Math.round(size*scale),color:'#b69bff',strokeWidth:2.4}));
- await sharp({create:{width:size,height:size,channels:3,background:'#160f2e'}})
-  .composite([{input:Buffer.from(svg),gravity:'centre'}]).removeAlpha().png().toFile(path);
+const { Gamepad2 } = await import('lucide-react');
+async function icon(path, size, scale = 0.74) {
+  const svg = renderToStaticMarkup(
+    createElement(Gamepad2, {
+      size: Math.round(size * scale),
+      color: '#b69bff',
+      strokeWidth: 2.4,
+    }),
+  );
+  await sharp({
+    create: { width: size, height: size, channels: 3, background: '#160f2e' },
+  })
+    .composite([{ input: Buffer.from(svg), gravity: 'centre' }])
+    .removeAlpha()
+    .png()
+    .toFile(path);
 }
-await icon('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',1024);
-for(const [density,size] of Object.entries({mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192})){
- const base='android/app/src/main/res/mipmap-'+density+'/ic_launcher';
- await icon(base+'.png',size);
- await icon(base+'_round.png',size);
- await icon(base+'_foreground.png',Math.round(size*2.25),0.5);
+await icon(
+  'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
+  1024,
+);
+for (const [density, size] of Object.entries({
+  mdpi: 48,
+  hdpi: 72,
+  xhdpi: 96,
+  xxhdpi: 144,
+  xxxhdpi: 192,
+})) {
+  const base = 'android/app/src/main/res/mipmap-' + density + '/ic_launcher';
+  await icon(base + '.png', size);
+  await icon(base + '_round.png', size);
+  await icon(base + '_foreground.png', Math.round(size * 2.25), 0.5);
 }

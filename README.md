@@ -1,8 +1,22 @@
-# PlayForge 2.0
+# PlayForge 2.1
 
-Play 16 Phaser games and eight arcade games, including Circuit Bloom and Frost Trail. Search with `/`, open shortcuts with `?`, and share a filtered catalog by URL. Favorites, history and best scores stay on the device. Leaderboard results are client-reported and suitable for casual play.
+Play 25 games across the web hub and offline mobile library. Emberbound includes 60 trails in six illustrated realms, three difficulty settings and six unlockable coats. Run `node scripts/export-ember.mjs` to generate a self-contained offline Emberbound.html. Open it in a browser that allows local storage for file URLs.
 
-![Desktop catalog](docs/web-v2.webp)
+## Arena
+
+- Signed-in players can sync campaign stars across web devices. Each difficulty has separate progress. Guest, offline and native saves stay on their device. A failed cloud write requires replaying the trail online.
+- The daily board changes at midnight UTC. The weekly cup starts Monday UTC and counts each player's best result each day. Players can race a recorded route from today's board. The server checks legal moves and the finish condition. Paths are public for ghost playback. This is a casual competition and allows replaying known solutions.
+- Profiles at `/players/<username>` show the bio, account level, XP, campaign progress and approved titles. Avoid personal information in public bios.
+- Submit a hosted HTTPS link in Arena. Administrators review titles there before they appear as external links in Discover. Verify ownership and destination before publishing. The hub does not run submitted code on its origin.
+- For local multiplayer, open Hex Merge and choose 2 Players. Alternate swipes for 30 moves on a shared board.
+
+## Database upgrade
+
+The additive migration `20261214000000_arena` creates Trail and Pitch. On an existing 2.0 database, use the normal catalog sync below, which applies the checked-in, idempotent DDL before importing games. If the runtime database user lacks schema privileges, have a migration role apply the migration first. For preview or self-hosted environments, point DATABASE_URL at the appropriate database and run `npm run db:arcade`. Keep production data separate from previews.
+
+## Game checks
+
+Run `node scripts/test-ember.mjs` for deterministic solvability and replay checks. With Playwright Chromium installed and the web server running, run `node scripts/check-studio.mjs` for touch menu launches, the 12-stage pattern puzzle, platformer bounds and first shooter wave. STUDIO_URL sets the server address. CHROME_PATH overrides Chromium. Use the other browser tests below against a clean catalog database.
 
 ## Game assets and rollout
 
@@ -12,9 +26,9 @@ On Vercel production, `npm run build` runs a catalog transaction after compilati
 
 ## Android and iOS
 
-[Mobile preview](docs/mobile-v2.webp)
+[Mobile launcher in 2.0](docs/mobile-v2.webp)
 
-Run `npm ci` then `npm run mobile:sync`. This generates local Capacitor projects with app ID `com.playforge.indiehub`, icons, and all 24 games. The offline library keeps its own saves and recent games. Web accounts and online community features remain on the website.
+Run `npm ci` then `npm run mobile:sync`. This generates local Capacitor projects with app ID `com.playforge.indiehub`, icons, and all 25 games. The offline library keeps its own saves and recent games. Web accounts and online community features remain on the website.
 
 - Open `npx cap open android` in Android Studio or run `cd android && ./gradlew assembleDebug` with the Android SDK and JDK installed.
 - On macOS, use `npx cap open ios` with Xcode and select your signing team.

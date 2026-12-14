@@ -1,5 +1,19 @@
 [
   {
+    "slug": "emberbound",
+    "title": "Emberbound",
+    "tags": [
+      "adventure",
+      "strategy",
+      "puzzle"
+    ],
+    "shortDescription": "Lead a fox through 60 enchanted trails and race rival ghosts.",
+    "longDescription": "Gather the lost lights across six realms. Tap neighboring stones or use arrow keys to reach the gate. Wait with Space and undo with Z. Try the daily ghost races in Arena.",
+    "featured": true,
+    "thumbnail": "/ember/moon.webp",
+    "url": "/ember/index.html"
+  },
+  {
     "slug": "zombie-quarantine",
     "title": "Zombie Quarantine",
     "tags": [
@@ -34,7 +48,7 @@
       "survival"
     ],
     "shortDescription": "Orbit a neon core and chain pickups through shifting hazards.",
-    "longDescription": "Follow the orbit and avoid incoming obstacles.",
+    "longDescription": "Change direction with A and D, shift rings with arrows and use Shift to pulse.",
     "featured": true,
     "thumbnail": "/covers/neon-orbit.webp",
     "url": "/studio/neon-orbit/index.html"
@@ -47,7 +61,7 @@
       "merge"
     ],
     "shortDescription": "Combine matching hexes and build a high-scoring chain.",
-    "longDescription": "Choose a mode and tap the board to merge tiles.",
+    "longDescription": "Swipe in six directions to merge. In local two-player mode, take turns on the same board. Highest score after 30 moves wins.",
     "featured": true,
     "thumbnail": "/covers/hex-merge.webp",
     "url": "/studio/hex-merge/index.html"
@@ -177,7 +191,7 @@
       "runner"
     ],
     "shortDescription": "Dodge obstacles and stack power-ups on an endless run.",
-    "longDescription": "Jump with Space and slide with Down.",
+    "longDescription": "Change lanes with up and down. Jump with Space and hold Down in the bottom lane to slide.",
     "featured": false,
     "thumbnail": "/covers/graveyard-runner.webp",
     "url": "/studio/graveyard-runner/index.html"
@@ -190,7 +204,7 @@
       "survival"
     ],
     "shortDescription": "Fight through escalating waves in a haunted arena.",
-    "longDescription": "Move with WASD and tap to aim and fire.",
+    "longDescription": "Move with WASD. Hold the pointer to fire. Enemies that reach you are replaced until you clear the wave.",
     "featured": false,
     "thumbnail": "/covers/graveyard-shooter.webp",
     "url": "/studio/graveyard-shooter/index.html"

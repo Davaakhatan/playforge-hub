@@ -1,6 +1,6 @@
 {
   "name": "playforge-hub",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -42,7 +42,8 @@
     "phaser": "^3.90.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",

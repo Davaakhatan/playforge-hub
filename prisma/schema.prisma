@@ -8,6 +8,8 @@ datasource db {
 }
 
 model User {
+  trails Trail[]
+  pitches Pitch[]
   id               String           @id @default(cuid())
   username         String           @unique
   email            String           @unique
@@ -345,4 +347,26 @@ model Report {
 
   @@index([status, createdAt])
   @@index([reporterId])
+}
+
+model Trail {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot String
+  turns Int
+  path String
+  @@id([userId, slot])
+  @@index([slot, turns])
+}
+
+model Pitch {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  url String
+  summary String
+  status String @default("Pending")
+  createdAt DateTime @default(now())
+  @@unique([userId,url])
 }

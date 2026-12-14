@@ -101,7 +101,7 @@ export function ProfileContent({
 
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
-            {user.username}
+            <Link href={'/players/'+encodeURIComponent(user.username)}>{user.username} ↗</Link>
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Member since {new Date(user.createdAt).toLocaleDateString()}

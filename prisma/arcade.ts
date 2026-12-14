@@ -12,6 +12,9 @@ const originalUrls: Record<string, string> = {
 
 // Preserve IDs, user data, visibility and any catalog entries with custom launch URLs.
 export async function syncArcade(db: PrismaClient) {
+  const {readFileSync}=await import("node:fs");
+  const ddl=readFileSync("prisma/migrations/20261214000000_arena/migration.sql","utf8");
+  await db.$transaction(ddl.split(";").filter(sql=>sql.trim()).map(sql=>db.$executeRawUnsafe(sql)));
   await db.$transaction(
     async (tx) => {
       for (const { id: _id, ...game } of games) {
@@ -42,7 +45,7 @@ export async function syncArcade(db: PrismaClient) {
             platforms: '["web"]',
             developer: 'PlayForge',
             type: 'web-embed',
-            version: '2.0',
+            size:game.slug==='emberbound'?'big':'mini', version: '2.1',
           },
         });
       }
