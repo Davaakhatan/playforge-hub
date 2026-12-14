@@ -1,3 +1,7 @@
+# PlayForge 2.2 — Tidebreak
+
+The new Three.js adventure and release validation are documented in [docs/TIDEBREAK.md](docs/TIDEBREAK.md). Run `npm run games` to package it, or `node scripts/export-tidebreak.mjs` for the standalone playable file.
+
 # PlayForge 2.1
 
 Play 25 games across the web hub and offline mobile library. Emberbound includes 60 trails in six illustrated realms, three difficulty settings and six unlockable coats. Run `node scripts/export-ember.mjs` to generate a self-contained offline Emberbound.html. Open it in a browser that allows local storage for file URLs.

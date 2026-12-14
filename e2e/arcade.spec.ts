@@ -52,20 +52,13 @@ for (const game of games) {
   });
 }
 
-test('guest limit blocks launch without recording another play', async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('playforge_play_count', '3'),
-  );
+test('guests can revisit built-in games and restart the frame', async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('playforge_play_count','99'));
   await page.goto('/play/pixel-runner');
-  await expect(
-    page.locator('#game-container a[href="/register"]'),
-  ).toBeVisible();
-  await expect(page.locator('iframe')).toHaveCount(0);
-  expect(
-    await page.evaluate(() => localStorage.getItem('playforge_play_count')),
-  ).toBe('3');
+  await expect(page.getByText('Opening Pixel Runner…')).not.toBeVisible({timeout:5000});
+  await page.frameLocator('iframe').getByText('Start game').click();
+  await page.getByRole('button',{name:'Restart game',exact:true}).click();
+  await expect(page.frameLocator('iframe').getByText('Start game')).toBeVisible();
 });
 
 test('finish a dungeon, publish once and play again on mobile', async ({

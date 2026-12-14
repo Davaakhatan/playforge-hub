@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102a35" />
+    <title>Tidebreak · The Last Beacon</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="Tidebreak 3D game"></canvas>
+    <div id="loading">
+      <span class="sigil">✧</span>
+      <h1>TIDEBREAK</h1>
+      <p>Opening the sea roads…</p>
+    </div>
+    <div id="hud" hidden>
+      <div class="vitals">
+        <small>IONA VEY <span id="chapter"></span></small>
+        <div class="health"><i id="health"></i></div>
+        <div class="energy"><i id="energy"></i></div>
+        <span id="salvage"></span>
+      </div>
+      <div class="quest">
+        <small id="region"></small>
+        <p id="objective"></p>
+        <span id="detail"></span>
+      </div>
+      <div class="topbuttons">
+        <button id="journal" title="Journal (Tab)" aria-label="Open journal">
+          ☷</button
+        ><button id="pause" title="Pause (Escape)" aria-label="Pause">
+          ❚❚
+        </button>
+      </div>
+      <div id="boss" hidden>
+        <small></small>
+        <div><i></i></div>
+      </div>
+      <div id="caption" aria-live="polite"></div>
+      <button id="interact" hidden></button>
+      <div id="hint">
+        WASD move · Drag to look · Space jump · J strike · K pulse · Shift dash
+        · E interact
+      </div>
+      <div id="minimap">
+        <canvas width="170" height="200"></canvas
+        ><span>✧ Signal • ◆ Memory</span>
+      </div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <div class="actions">
+          <button data-key="dash">Dash</button
+          ><button data-key="pulse">Pulse</button
+          ><button data-key="jump">Jump</button
+          ><button data-key="attack" class="strike">Strike</button>
+        </div>
+      </div>
+    </div>
+    <div id="screen" hidden></div>
+    <div id="toast" role="status"></div>
+    <div id="damage"></div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

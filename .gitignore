@@ -51,3 +51,9 @@ coverage/
 /android/
 /ios/
 /Emberbound.html
+
+/public/tidebreak/game.js
+/Tidebreak.html
+
+/test-results/
+/playwright-report/

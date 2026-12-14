@@ -1,5 +1,20 @@
 [
   {
+    "slug": "tidebreak",
+    "title": "Tidebreak",
+    "tags": [
+      "adventure",
+      "action",
+      "3d",
+      "story"
+    ],
+    "shortDescription": "Cross a drowned city in a six-chapter 3D action adventure.",
+    "longDescription": "Play Iona, a courier carrying a letter from her missing mother. Explore six sea roads, uncover 18 memories, upgrade your blade and face the last keeper. WASD moves, drag rotates the camera, Space jumps, Shift dodges, J strikes, K pulses and E interacts. Includes touch and gamepad controls, three difficulties, checkpoints and two endings.",
+    "featured": true,
+    "thumbnail": "/tidebreak/cover.webp",
+    "url": "/tidebreak/index.html"
+  },
+  {
     "slug": "emberbound",
     "title": "Emberbound",
     "tags": [

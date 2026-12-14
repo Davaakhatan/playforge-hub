@@ -157,7 +157,7 @@ export function Discovery({ games }: { games: Game[] }) {
     .filter((g) => g.featured)
     .sort(
       (a, b) =>
-        Number(b.slug === 'emberbound') - Number(a.slug === 'emberbound'),
+        Number(b.slug === 'tidebreak') - Number(a.slug === 'tidebreak'),
     )
     .slice(0, 6);
   const results = games.filter(

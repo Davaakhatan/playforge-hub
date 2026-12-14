@@ -1,27 +1,35 @@
-import studio from '../catalog/studio.json';
-import { PrismaClient } from '@prisma/client';
-import games from '../catalog/games.json';
+import studio from "../catalog/studio.json";
+import { PrismaClient } from "@prisma/client";
+import games from "../catalog/games.json";
 
 const originalUrls: Record<string, string> = {
-  'pixel-runner': 'https://games.example.com/pixel-runner',
-  'space-defender': 'https://games.example.com/space-defender',
-  'puzzle-quest': 'https://games.example.com/puzzle-quest',
-  'dungeon-crawler-x': 'https://downloads.example.com/dungeon-crawler-x.zip',
-  'farm-life': 'https://store.steampowered.com/app/example/farm-life',
+  "pixel-runner": "https://games.example.com/pixel-runner",
+  "space-defender": "https://games.example.com/space-defender",
+  "puzzle-quest": "https://games.example.com/puzzle-quest",
+  "dungeon-crawler-x": "https://downloads.example.com/dungeon-crawler-x.zip",
+  "farm-life": "https://store.steampowered.com/app/example/farm-life",
 };
 
 // Preserve IDs, user data, visibility and any catalog entries with custom launch URLs.
 export async function syncArcade(db: PrismaClient) {
-  const {readFileSync}=await import("node:fs");
-  const ddl=readFileSync("prisma/migrations/20261214000000_arena/migration.sql","utf8");
-  await db.$transaction(ddl.split(";").filter(sql=>sql.trim()).map(sql=>db.$executeRawUnsafe(sql)));
+  const { readFileSync } = await import("node:fs");
+  const ddl = readFileSync(
+    "prisma/migrations/20261214000000_arena/migration.sql",
+    "utf8",
+  );
+  await db.$transaction(
+    ddl
+      .split(";")
+      .filter((sql) => sql.trim())
+      .map((sql) => db.$executeRawUnsafe(sql)),
+  );
   await db.$transaction(
     async (tx) => {
       for (const { id: _id, ...game } of games) {
         const data = {
           ...game,
           tags: JSON.stringify(game.tags),
-          screenshots: '[]',
+          screenshots: "[]",
           platforms: JSON.stringify(game.platforms),
         };
         const existing = await tx.game.findUnique({
@@ -36,6 +44,11 @@ export async function syncArcade(db: PrismaClient) {
       }
       for (const item of studio) {
         const { tags, ...game } = item;
+        if (game.slug === "emberbound")
+          await tx.game.updateMany({
+            where: { slug: "emberbound", size: "big" },
+            data: { size: "mini" },
+          });
         await tx.game.upsert({
           where: { slug: game.slug },
           update: {},
@@ -43,9 +56,10 @@ export async function syncArcade(db: PrismaClient) {
             ...game,
             tags: JSON.stringify(tags),
             platforms: '["web"]',
-            developer: 'PlayForge',
-            type: 'web-embed',
-            size:game.slug==='emberbound'?'big':'mini', version: '2.1',
+            developer: "PlayForge",
+            type: "web-embed",
+            size: game.slug === "tidebreak" ? "big" : "mini",
+            version: "2.2",
           },
         });
       }
