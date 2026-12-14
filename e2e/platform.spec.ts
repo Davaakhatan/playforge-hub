@@ -8,7 +8,7 @@ test('local covers and compact layout on phone and tablet', async ({
   await page.getByText('Load more games').click();
   await page.getByText('Load more games').click();
   const cards = page.getByTestId('game-card');
-  await expect(cards).toHaveCount(25);
+  await expect(cards).toHaveCount(26);
   await page.locator('main img').evaluateAll(async (images) => {
     await Promise.all(
       images.map(async (image) => {
@@ -17,7 +17,7 @@ test('local covers and compact layout on phone and tablet', async ({
         await img.decode();
         if (
           !img.naturalWidth ||
-          !/^\/(covers|arcade|ember)\//.test(new URL(img.src).pathname)
+          !/^\/(covers|arcade|ember|tidebreak)\//.test(new URL(img.src).pathname)
         )
           throw Error('Expected a bundled cover');
       }),

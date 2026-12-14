@@ -1,6 +1,6 @@
 {
   "name": "playforge-hub",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -18,11 +18,12 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset",
     "db:arcade": "node --import tsx prisma/sync-arcade.ts",
-    "games": "node scripts/games.mjs",
+    "games": "node scripts/build-tidebreak.mjs && node scripts/games.mjs",
     "predev": "npm run games",
     "prebuild": "npm run games",
     "postbuild": "node scripts/publish-catalog.mjs",
-    "mobile:sync": "npm run games && node scripts/mobile.mjs"
+    "mobile:sync": "npm run games && node scripts/mobile.mjs",
+    "test:tidebreak": "node --test games/tidebreak/model.test.mjs"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
@@ -43,7 +44,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.4.0",
-    "zod": "^3.25.76"
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",
