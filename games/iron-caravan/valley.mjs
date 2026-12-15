@@ -1,3 +1,4 @@
+import { watercourse } from "./watercourse.mjs";
 import * as T from "three";
 import panorama from "./rust-valley.webp";
 const tau = Math.PI * 2;
@@ -7,6 +8,7 @@ export function valley(scene, rand, box, rod) {
   const sky = new T.TextureLoader().load(panorama);
   sky.wrapS = T.MirroredRepeatWrapping;
   const dusk = { value: 0 };
+  const flow = watercourse(scene, rand, sky, dusk);
   const dome = new T.Mesh(
     new T.SphereGeometry(185, 64, 32),
     new T.ShaderMaterial({
@@ -196,26 +198,117 @@ export function valley(scene, rand, box, rod) {
           j % 2 ? 0xcf93d6 : 0x88509e,
         );
       }
-    } else
-      for (let j = 0; j < 7; j++) {
-        const a = (j * tau) / 7,
-          r = h * 0.115;
+      // Petals bend away from a pollen disk instead of meeting at a flat point.
+    } else {
+      const r = h * 0.086;
+      for (let j = 0; j < 9; j++) {
+        const a = (j * tau) / 9;
+        const petal = (angle, lift, length) => [
+          X + Math.cos(angle) * r * length,
+          Y + Math.sin(angle) * r * length * 0.82 + lift * r,
+          z + Math.sin(angle) * r * 0.47 + lift * r,
+        ];
+        const base = petal(a, 0, 0.16),
+          tip = petal(a, 0.16, 1);
+        quad(
+          base,
+          petal(a - 0.29, 0.08, 0.74),
+          tip,
+          petal(a + 0.29, 0.08, 0.74),
+          j % 2 ? 0xffeace : 0xfff9eb,
+        );
         face(
-          [X, Y, z],
-          [X + Math.sin(a) * r, Y + Math.cos(a) * r, z + 0.021],
-          [X + Math.sin(a + 0.75) * r, Y + Math.cos(a + 0.75) * r, z + 0.014],
-          j % 2 ? 0xffdf9e : 0xfff7ce,
+          [X, Y, z + 0.012],
+          petal(a, 0.06, 0.23),
+          petal(a + tau / 9, 0.06, 0.23),
+          0xe69623,
         );
       }
+    }
   }
-  for (let i = 0; i < 400; i++)
-    plant(rand() * 41 - 34, 0, 9.5 + rand() * 0.8, 0.18 + rand() * 0.56);
+  const foliageStart = xyz.length / 3;
+  // Clusters leave patches of exposed soil around the stone spillway.
+  for (let clump = 0; clump < 195; clump++) {
+    let x = -39 + rand() * 51,
+      z = rand() < 0.5 ? 5.86 : 9.52;
+    for (let j = 0; j < 15; j++) {
+      const X = x + (rand() - 0.5) * 0.66,
+        Z = z + (rand() - 0.5) * 0.46;
+      const h = 0.18 + rand() * 0.62,
+        a = rand() * tau,
+        r = 0.032;
+      const dx = Math.cos(a),
+        dz = Math.sin(a);
+      const tip = [X + dx * h * 0.49, h, Z + dz * h * 0.49];
+      const l = [
+        X + dx * h * 0.13 + dz * r,
+        h * 0.54,
+        Z + dz * h * 0.13 - dx * r,
+      ];
+      const m = [
+        X + dx * h * 0.13 - dz * r,
+        h * 0.54,
+        Z + dz * h * 0.13 + dx * r,
+      ];
+      const c = rand() < 0.6 ? 0x9d983c : 0x67743a;
+      quad(
+        [X + dz * r, -0.1, Z - dx * r],
+        l,
+        m,
+        [X - dz * r, -0.1, Z + dx * r],
+        c,
+        0.45,
+      );
+      face(l, tip, m, c, 1.17);
+    }
+  }
+  for (let i = 0; i < 320; i++)
+    plant(rand() * 41 - 34, 0, 9.27 + rand() * 0.5, 0.18 + rand() * 0.56);
   for (let i = 0; i < 670; i++)
-    plant(rand() * 49 - 38, -0.05, 5.65 + rand() * 3.45, 0.25 + rand() * 0.81);
+    plant(rand() * 49 - 38, -0.05, 5.68 + rand() * 0.59, 0.22 + rand() * 0.67);
   for (let x of [5.95, 10.8, 12.4]) {
     box(x, 4.19, 10.31, 1.53, 0.38, 0.55, 0x583725);
     for (let s of [-0.65, 0, 0.65])
       box(x + s, 4.19, 10.31, 0.06, 0.42, 0.58, 0x423638);
+    for (let j = -6; j <= 6; j++)
+      box(
+        x + j * 0.115,
+        4.19,
+        10.596,
+        0.105,
+        0.37,
+        0.023,
+        j % 2 ? 0x73412c : 0x925638,
+      );
+    for (let y of [4.04, 4.33]) box(x, y, 10.62, 1.54, 0.026, 0.025, 0x4b3630);
+    for (let i = 0; i < 14; i++) {
+      const X = x + rand() * 1.3 - 0.65,
+        Y = 4.39 + rand() * 0.19,
+        Z = 10.55 + rand() * 0.04;
+      const radius = 0.044 + rand() * 0.035;
+      for (let j = 0; j < 8; j++) {
+        const fruit = (a, b) => [
+          X + radius * Math.cos(a) * Math.cos(b),
+          Y + radius * Math.sin(b),
+          Z + radius * Math.sin(a) * Math.cos(b),
+        ];
+        const a = (j * tau) / 8,
+          b = ((j + 1) * tau) / 8;
+        for (let k = -2; k < 2; k++) {
+          const l = (k * tau) / 8,
+            u = ((k + 1) * tau) / 8;
+          quad(
+            fruit(a, l),
+            fruit(a, u),
+            fruit(b, u),
+            fruit(b, l),
+            i % 3 ? 0xbd3717 : 0xe77a18,
+            1 + k * 0.17,
+          );
+        }
+      }
+      rod(X, Y + radius, Z, 0.006, 0.067, 0x48592c);
+    }
     for (let i = 0; i < 42; i++)
       plant(
         x + rand() * 1.45 - 0.72,
@@ -224,9 +317,10 @@ export function valley(scene, rand, box, rod) {
         0.25 + rand() * 0.56,
       );
   }
+  const foliageEnd = xyz.length / 3;
   // Riveted loading gantry and lantern over the departure platform.
   for (let x of [4.55, 13.55]) {
-    for (let dx of [-0.19, 0.19]) rod(x + dx, 4, 13.55, 0.082, 8, 0x362a29);
+    for (let dx of [-0.19, 0.19]) rod(x + dx, 3, 13.55, 0.082, 10, 0x362a29);
     for (let y = 1; y <= 8; y += 0.69)
       box(x, y, 13.55, 0.56, 0.083, 0.22, 0x594039);
   }
@@ -327,14 +421,23 @@ export function valley(scene, rand, box, rod) {
   geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
   geo.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
   geo.computeVertexNormals();
+  const sway = new Float32Array(xyz.length / 3);
+  for (let i = foliageStart; i < foliageEnd; i++) {
+    const h = xyz[i * 3 + 1];
+    sway[i] = Math.min(1, Math.max(0, h > 4 ? h - 4.38 : h));
+  }
+  geo.setAttribute("sway", new T.BufferAttribute(sway, 1));
   const details = new T.Mesh(
     geo,
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }),
   );
+  details.material.userData.wind = { value: 0 };
   details.receiveShadow = true;
   scene.add(details);
   return (cam, night, dt) => {
     animate(dt);
+    flow(dt);
+    details.material.userData.wind.value = clock;
     dome.position.copy(cam.position);
     dusk.value += ((night ? 1 : 0) - dusk.value) * Math.min(1, dt * 0.8);
   };
