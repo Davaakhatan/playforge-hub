@@ -83,24 +83,6 @@ function rand() {
   return seed / 2147483647;
 }
 const updateValley = valley(scene, rand, box, rod);
-for (let i = 0; i < 1900; i++) {
-  let x = rand() * 100 - 58,
-    z = rand() * 42 - 20,
-    r = rand() ** 4 * 0.38 + 0.035;
-  if (Math.abs(z) > 5 && z > -5 && z < 11)
-    part(
-      rock,
-      i % 2 ? 0xa45238 : 0xe29964,
-      x,
-      0,
-      z,
-      r,
-      r * 0.7,
-      r * 0.8,
-      null,
-      rand(),
-    );
-}
 for (let s of [-1, 1]) box(-10, 0.08, s, 102, 0.13, 0.15, metal);
 for (let x = -60; x < 40; x += 0.64) box(x, 0, 0, 0.26, 0.1, 3.1, oak);
 function sign(text, x, y, z, w, h) {
@@ -204,8 +186,15 @@ function deck(x, y, z, w, d) {
     );
   for (let s of [-1, 1]) {
     box(x, y - 0.25, z + (s * d) / 2, w, 0.35, 0.13, metal);
-    for (let j = -w / 2; j <= w / 2; j += 2)
-      rod(x + j, y / 2, z + (s * d) / 2, 0.1, y, metal);
+    for (let j = -w / 2; j <= w / 2; j += 2) {
+      const Z = z + (s * d) / 2,
+        base = -0.55 - 0.044 * Math.max(0, Z - 9) ** 2;
+      rod(x + j, (base + y) / 2, Z, 0.11, y - base, metal);
+      rod(x + j, base + 0.35, Z, 0.25, 0.94, 0x644636);
+      if (y > 2 && j < w / 2)
+        for (let sign of [-1, 1])
+          box(x + j + 1, 1.84, Z, 3.51, 0.102, 0.096, metal, null, sign * 0.96);
+    }
   }
 }
 deck(-16, 1.3, 3.6, 44, 3.5);
@@ -944,6 +933,8 @@ noiseMap.magFilter = T.LinearFilter;
 noiseMap.needsUpdate = true;
 function weather(material) {
   const kind = material.userData.surface || 0;
+  material.customProgramCacheKey = () =>
+    material.userData.wind ? "wind" : "still";
   material.onBeforeCompile = (shader) => {
     shader.uniforms.dust = { value: noiseMap };
     shader.uniforms.kind = { value: kind };
@@ -953,6 +944,16 @@ function weather(material) {
         "#include <begin_vertex>",
         "#include <begin_vertex>\n surfacePos=position;",
       );
+    if (material.userData.wind) {
+      shader.uniforms.wind = material.userData.wind;
+      shader.vertexShader =
+        "attribute float sway;uniform float wind;\n" +
+        shader.vertexShader.replace(
+          "surfacePos=position;",
+          `surfacePos=position;
+      transformed.x+=sway*sway*.085*(sin(position.x*1.7+wind*2.)+.42*sin(wind*3.+position.z*3.));`,
+        );
+    }
     shader.fragmentShader =
       "uniform sampler2D dust; uniform float kind; varying vec3 surfacePos;\n" +
       shader.fragmentShader.replace(
