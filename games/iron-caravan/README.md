@@ -13,4 +13,8 @@ Open the resulting HTML in a WebGL 2 browser. It contains the artwork, locomotiv
 
 Use WASD or arrows to walk, drag to turn, E to interact and R to reset the view. Touch players can use the stick and action button. Walk to objective follows the current marker automatically. On the observation board, rotate pieces to carry power from 24 to either terminal. Reset restores the board. Stepping away preserves the current layout.
 
-The medical choice affects dialogue. The selected terminal determines which evidence Mira uncovers. Both paths converge at berth 24. Reloading clears progress. The train exterior and platform form the playable area. Glass Dunes and train interiors are future work. The prototype has no catalog entry.
+The medical choice affects dialogue. The selected terminal determines which evidence Mira uncovers. Both paths converge at berth 24. Reloading clears progress. Enter the sleeping car to search the desk, answer the hatch and learn who is travelling beneath the bunks. Glass Dunes is still future work.
+
+## Hub and mobile
+
+Run `npm run games` to build the hosted files, then `npm run db:arcade` against the intended local database. Launch from the featured section, `/play/iron-caravan` or directly at `/iron-caravan/index.html`. The production Vercel postbuild sync creates the catalog row unless PLAYFORGE_SYNC is off. The mobile sync copies the hosted game and its artwork into both shells.

@@ -1,3 +1,4 @@
+import { sleepingCar } from "./berth.mjs";
 import { initial, signalBoard } from "./signal.mjs";
 const turns = initial.slice();
 let route = "";
@@ -404,6 +405,153 @@ for (let s of [-1, 1]) {
 oval(body, red, 0, 0.591, 0, 0.211, 0.082, 0.187);
 let scarf = group(body, -0.09, 0.58, 0.15);
 cloth(scarf, red, -0.235, -0.085, 0.05, 0.55, 0.124, 0.059, 0.38);
+
+// Leather seams, cuff fasteners and the punched brass railway badge.
+for (let i = 0; i < 10; i++) {
+  const a = (i * pi) / 5;
+  cloth(
+    body,
+    gold,
+    -0.065 + 0.062 * Math.cos(a),
+    0.38 + 0.062 * Math.sin(a),
+    0.153,
+    0.021,
+    0.015,
+    0.012,
+    a,
+  );
+}
+for (let side of [-1, 1]) {
+  cloth(
+    body,
+    gold,
+    -0.065 + side * 0.021,
+    0.366,
+    0.157,
+    0.008,
+    0.084,
+    0.01,
+    side * 0.31,
+  );
+  cloth(
+    body,
+    leather,
+    side * 0.18,
+    0.49,
+    0.08,
+    0.055,
+    0.16,
+    0.078,
+    -side * 0.41,
+  );
+  cloth(body, leather, side * 0.18, 0.024, 0.132, 0.038, 0.139, 0.03);
+  cloth(body, gold, side * 0.181, 0.043, 0.149, 0.017, 0.017, 0.008);
+  cloth(
+    body,
+    olive,
+    side * 0.109,
+    -0.102,
+    0.02,
+    0.213,
+    0.25,
+    0.261,
+    side * 0.12,
+  );
+  for (let y of [-0.28, -0.33])
+    cloth(legs[side === 1 ? 1 : 0][1], 0x815237, 0, y, 0, 0.19, 0.029, 0.223);
+}
+for (let i = 0; i < 8; i++)
+  cloth(
+    body,
+    0xf0bc75,
+    -0.078 + i * 0.024,
+    0.096 + i * 0.05,
+    0.165,
+    0.007,
+    0.015,
+    0.006,
+    -0.44,
+  );
+for (let i = 0; i < 6; i++)
+  oval(
+    body,
+    0x392519,
+    -0.077 + i * 0.028,
+    0.766,
+    0.221,
+    0.022,
+    0.047,
+    0.018,
+    i * 0.38,
+  );
+cloth(body, gold, 0, 0.774, 0.237, 0.202, 0.013, 0.013, 0.22);
+cloth(scarf, 0x722228, -0.22, -0.13, 0.018, 0.46, 0.083, 0.04, 0.63);
+const { room, hatch } = sleepingCar();
+const inside = new T.Scene();
+inside.background = new T.Color(0x15101a);
+inside.add(room);
+function enter() {
+  step = 9;
+  walking = false;
+  inside.add(mira, marker);
+  p.set(-4, 0.1, 0.61);
+  yaw = 0;
+  mira.rotation.y = -1.57;
+}
+function returnOutside() {
+  step = 12;
+  scene.add(mira, marker);
+  p.set(-32, 1.3, 3.6);
+  reset();
+}
+function knock(pattern = "") {
+  if (pattern === "...--") {
+    step = 11;
+    say(
+      "BERTH 24  /  THE OTHER SIDE",
+      "A boy pushes a ledger through the gap. “Don’t put my name on the list. They count the passengers when the train comes in. If there’s one too many, they take one off.”",
+      [
+        [
+          "Read the last entry",
+          () =>
+            say(
+              "GLASS DUNES  /  RETURN FREIGHT",
+              route === "archive"
+                ? "A page of borrowed names. You find yours in a child’s cramped handwriting. Bram points to the first line. His own name, in the same hand."
+                : "A map of thirty-six buried cisterns. Jun follows the pencilled line from the last tank to a small square. “That’s our kitchen. We were standing on it.”",
+              [
+                [
+                  "Make room for him",
+                  () =>
+                    say(
+                      "THE TWENTY-FOURTH PASSENGER",
+                      "You write your own name on the crew roster and give the boy your seat. “What should I put on the ticket?” For the first time since you heard the bell, the line is quiet. “My name,” he says. “It’s Olin.”",
+                      [["Return to the platform", returnOutside]],
+                    ),
+                ],
+              ],
+            ),
+        ],
+      ],
+    );
+    return;
+  }
+  const wrong = pattern.length === 5;
+  const base = wrong ? "" : pattern;
+  say(
+    "HATCH  /  ANSWER THE KNOCK",
+    wrong
+      ? "Only the wheels answer. Try the sequence from the desk again."
+      : "Three short, then two long.  " +
+          (pattern.replaceAll(".", "●").replaceAll("-", "━") || "○ ○ ○ ○ ○"),
+    [
+      ["Short", () => knock(base + ".")],
+      ["Long", () => knock(base + "-")],
+      ["Clear", () => knock()],
+      ["Step away", () => {}],
+    ],
+  );
+}
 const task = $("task"),
   action = $("action"),
   dialog = $("dialog"),
@@ -459,9 +607,13 @@ const goals = [
   "Read the departure log",
   "Decode ticket 24 • Observation car",
   "Answer the signal • Quarters",
-  "Review the log • Quarters",
+  "Enter the sleeping car",
+  "Search the writing desk",
+  "Answer the floor hatch",
+  "Talk to Olin",
+  "Return to Berth 24",
 ];
-const stops = [9, -8, -16, -24, -8, 0, -36, -32, -32];
+const stops = [9, -8, -16, -24, -8, 0, -36, -32, -32, 0, 2.85, 2.85, -32];
 const marker = new T.Mesh(
   new T.OctahedronGeometry(0.17),
   new T.MeshBasicMaterial({ color: 0xffdd73 }),
@@ -631,19 +783,31 @@ function interact() {
       );
       break;
     case 8:
-      logbook();
+    case 12:
+      enter();
+      break;
+    case 9:
+      say(
+        "A NOTE UNDER THE INKWELL",
+        "Three short, two long. The same pattern your mother used to tap on the table when you were too small to reach the latch. Underneath, in pencil, someone has written “I’m still here.”",
+        [["Find the hatch", () => (step = 10)]],
+      );
+      break;
+    case 10:
+    case 11:
+      knock(step === 11 ? "...--" : "");
       break;
   }
 }
 function logbook() {
   say(
-    "END OF PROLOGUE  /  THE GLASS DUNES",
+    "QUARTERS  /  NIGHT WATCH",
     (choice === "ward"
       ? "Bram holds the lamp steady while you read."
       : "Jun sets the tray down and holds the lamp for you.") +
       " Twenty-three names. No brother. Then a knock comes from beneath the floor. Three short. Two long. The girl on the telephone knocks back.",
     [
-      ["Explore the train", () => {}],
+      ["Enter the sleeping car", enter],
       ["Replay from the junction", () => location.reload()],
     ],
   );
@@ -698,6 +862,8 @@ let last = 0;
 function frame(t) {
   let dt = Math.min((t - last) / 1000, 0.16);
   last = t;
+  const indoor = step >= 9 && step <= 11;
+  if (indoor) yaw = 0;
   let x =
       dx +
       Number(!!(keys.KeyD || keys.ArrowRight)) -
@@ -731,13 +897,13 @@ function frame(t) {
     let a = yaw + Math.atan2(-x, -z);
     p.x = T.MathUtils.clamp(
       p.x - Math.sin(a) * dt * 5 * speed,
-      step ? -37.6 : 5.4,
-      step ? 5.6 : 12.6,
+      indoor ? -4.85 : step ? -37.6 : 5.4,
+      indoor ? 4.85 : step ? 5.6 : 12.6,
     );
     p.z = T.MathUtils.clamp(
       p.z - Math.cos(a) * dt * 5 * speed,
-      step ? 2.35 : 10.55,
-      step ? 4.89 : 15.6,
+      indoor ? -0.14 : step ? 2.35 : 10.55,
+      indoor ? 1.96 : step ? 4.89 : 15.6,
     );
     mira.rotation.y = a;
     phase += dt * 11 * speed;
@@ -791,6 +957,8 @@ function frame(t) {
         ? "Stop"
         : "Walk to objective"
     : "Grapple";
+  if (indoor)
+    task.textContent = goals[step] + (near ? "" : diff < 0 ? " ←" : " →");
   let d = dist * (cam.aspect < 1 ? 1.4 : 1),
     target = p.clone().add(new V(0, step ? 1.14 : 1.48, 0));
   if (!step)
@@ -803,7 +971,22 @@ function frame(t) {
     .add(new V(Math.sin(yaw) * d, Math.sin(pitch) * d, Math.cos(yaw) * d));
   cam.lookAt(target);
   mira.visible = d > 1.12;
-  renderer.render(scene, cam);
+  if (indoor) {
+    const center = T.MathUtils.clamp(p.x * 0.7, -2.9, 2.9);
+    const zoom = cam.aspect < 1 ? 7.7 : 5.5;
+    cam.position.set(center, 3.22, zoom);
+    cam.lookAt(center, 1.18, 0);
+    marker.position.set(
+      stops[step],
+      step === 9 ? 1.75 : 0.46,
+      step === 9 ? -1.32 : 0.7,
+    );
+    hatch.rotation.x +=
+      (step === 11 ? -1.4 - hatch.rotation.x : -hatch.rotation.x) *
+      Math.min(dt * 6, 1);
+    mira.visible = true;
+  }
+  renderer.render(indoor ? inside : scene, cam);
   requestAnimationFrame(frame);
 }
 const night = new T.Color(0x77658a);

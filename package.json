@@ -18,7 +18,7 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset",
     "db:arcade": "node --import tsx prisma/sync-arcade.ts",
-    "games": "node scripts/build-tidebreak.mjs && node scripts/games.mjs",
+    "games": "node games/iron-caravan/build.mjs && node scripts/build-tidebreak.mjs && node scripts/games.mjs",
     "predev": "npm run games",
     "prebuild": "npm run games",
     "postbuild": "node scripts/publish-catalog.mjs",

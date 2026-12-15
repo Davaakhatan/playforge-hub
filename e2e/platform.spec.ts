@@ -8,7 +8,7 @@ test('local covers and compact layout on phone and tablet', async ({
   await page.getByText('Load more games').click();
   await page.getByText('Load more games').click();
   const cards = page.getByTestId('game-card');
-  await expect(cards).toHaveCount(26);
+  await expect(cards).toHaveCount(27);
   await page.locator('main img').evaluateAll(async (images) => {
     await Promise.all(
       images.map(async (image) => {
@@ -17,7 +17,7 @@ test('local covers and compact layout on phone and tablet', async ({
         await img.decode();
         if (
           !img.naturalWidth ||
-          !/^\/(covers|arcade|ember|tidebreak)\//.test(new URL(img.src).pathname)
+          !/^\/(covers|arcade|ember|tidebreak|iron-caravan)\//.test(new URL(img.src).pathname)
         )
           throw Error('Expected a bundled cover');
       }),
@@ -80,4 +80,19 @@ test('signed in user can set up two factors and recover via a single use backup'
       await send('2fa/verify', { action: 'login', code: backupCodes[0] })
     ).status(),
   ).toBe(401);
+});
+
+test('Iron Caravan launches from the featured game with a bundled cover', async ({ page }) => {
+  await page.goto('/');
+  const spot = page.getByRole('region', { name: 'Featured games' });
+  await expect(spot.getByRole('heading')).toHaveText('Iron Caravan');
+  const cover = spot.locator('img');
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) =>
+    img.naturalWidth > 0 && new URL(img.src).pathname === '/iron-caravan/cover.webp'
+  )).toBe(true);
+  await spot.getByRole('link', { name: 'Play Now' }).click();
+  await expect(page).toHaveURL(/\/play\/iron-caravan$/);
+  const game = page.frameLocator('iframe[src*="iron-caravan"]');
+  await game.locator('#start').click();
+  await expect(game.locator('#task')).toHaveText('Reach the Wayfarer');
 });
