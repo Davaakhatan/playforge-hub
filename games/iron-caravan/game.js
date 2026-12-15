@@ -1,3 +1,6 @@
+import { initial, signalBoard } from "./signal.mjs";
+const turns = initial.slice();
+let route = "";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -425,6 +428,7 @@ function reset() {
   dist = step ? 3.1 : 2.57;
 }
 function say(name, line, options) {
+  walking = false;
   keys = {};
   dx = dy = 0;
   hud.hidden = true;
@@ -453,8 +457,11 @@ const goals = [
   "Check Jun’s nursery",
   "Return to the workshop",
   "Read the departure log",
+  "Decode ticket 24 • Observation car",
+  "Answer the signal • Quarters",
+  "Review the log • Quarters",
 ];
-const stops = [9, -8, -16, -24, -8, 0];
+const stops = [9, -8, -16, -24, -8, 0, -36, -32, -32];
 const marker = new T.Mesh(
   new T.OctahedronGeometry(0.17),
   new T.MeshBasicMaterial({ color: 0xffdd73 }),
@@ -495,6 +502,7 @@ function interact() {
   }
   switch (step) {
     case 0:
+      launch.copy(p);
       fly = 0.001;
       break;
     case 1:
@@ -554,14 +562,91 @@ function interact() {
                 "ELIA SABLE  /  RECORDED NINE YEARS AGO",
                 "“Mira, if you’re hearing this, they’ve started selling seats on the water trains. Take the service line at Glass Dunes. Follow the empty tankers. I built the meters, love. There was never a drought.”",
                 [
-                  ["Explore the platform", () => {}],
-                  ["Replay opening", () => location.reload()],
+                  [
+                    "Trace the empty tankers",
+                    () => {
+                      step = 6;
+                      reset();
+                    },
+                  ],
                 ],
               ),
           ],
         ],
       );
+      break;
+    case 6:
+      say("Ticket 24", "", []);
+      signalBoard(
+        dialog,
+        turns,
+        choice === "ward",
+        () => {
+          dialog.hidden = true;
+          hud.hidden = false;
+        },
+        (result) => {
+          route = result;
+          step = 7;
+          yaw = -1.32;
+          say(
+            "INTERCEPT  /  " +
+              (route === "archive" ? "PASSENGER ARCHIVE" : "FREIGHT SCALES"),
+            route === "archive"
+              ? "Every night for nine years, someone has punched your mother’s ticket at the same minute. Tonight there’s a second name on it. Yours. A bell rings in the sleeping car."
+              : "An empty tanker weighs twelve tons. This one left the well at forty-eight and arrived at twelve. There are no stops between. A bell rings in the sleeping car.",
+            [["Follow the bell", () => {}]],
+          );
+        },
+      );
+      break;
+    case 7:
+      say(
+        "QUARTERS  /  BERTH 24",
+        "The bell is inside the wall. You pry off the grille. Behind it, a little girl on a copper telephone is whispering numbers. “Twenty-one, twenty-two, twenty-three … Are you the one who’s missing?”",
+        [
+          [
+            route === "archive"
+              ? "“Who’s using my name?”"
+              : "“Where does the water go?”",
+            () => {
+              say(
+                "SENN  /  SERVICE LINE",
+                route === "archive"
+                  ? "“I am. Your mum said the inspectors never count you if you’re already on the train.” Paper rustles. “I can give it back. Can I keep it until my brother gets through?”"
+                  : "“Under the tracks. We have to turn the wheels until the gauge says empty. My brother missed a turn yesterday. They put him on the next train.” She takes a breath. “Is he with you?”",
+                [
+                  [
+                    "Check the passenger list",
+                    () => {
+                      step = 8;
+                      logbook();
+                    },
+                  ],
+                ],
+              );
+            },
+          ],
+        ],
+      );
+      break;
+    case 8:
+      logbook();
+      break;
   }
+}
+function logbook() {
+  say(
+    "END OF PROLOGUE  /  THE GLASS DUNES",
+    (choice === "ward"
+      ? "Bram holds the lamp steady while you read."
+      : "Jun sets the tray down and holds the lamp for you.") +
+      " Twenty-three names. No brother. Then a knock comes from beneath the floor. Three short. Two long. The girl on the telephone knocks back.",
+    [
+      ["Explore the train", () => {}],
+      ["Replay from the junction", () => location.reload()],
+    ],
+  );
 }
 
 action.onclick = interact;
@@ -608,6 +693,7 @@ canvas.onpointermove = (e) => {
 };
 canvas.onwheel = (e) =>
   (dist = T.MathUtils.clamp(dist + e.deltaY * 0.003, 2, 7));
+const launch = new V();
 let last = 0;
 function frame(t) {
   let dt = Math.min((t - last) / 1000, 0.16);
@@ -630,7 +716,11 @@ function frame(t) {
   if (fly) {
     fly = Math.min(1, fly + dt * 0.52);
     let f = fly * fly * (3 - 2 * fly);
-    p.set(9 - 15 * f, 4 - 2.7 * f + 3 * Math.sin(f * pi), 13 - 9.4 * f);
+    p.set(
+      launch.x + (-6 - launch.x) * f,
+      4 - 2.7 * f + 3 * Math.sin(f * pi),
+      launch.z + (3.6 - launch.z) * f,
+    );
     if (fly === 1) {
       step = 1;
       arms[1].rotation.z = 0.155;
@@ -675,6 +765,14 @@ function frame(t) {
     (step ? 3.3 : 4.6) + 0.09 * Math.sin(t * 0.003),
     step ? 2.2 : 1.84,
   );
+  if (step >= 6) {
+    const fade = Math.min(1, dt * 0.8);
+    sun.intensity += (0.46 - sun.intensity) * fade;
+    rim.intensity += (0.32 - rim.intensity) * fade;
+    scene.fog.color.lerp(night, fade);
+    for (const beacon of beacons)
+      beacon.material.emissive.setHex(step === 6 ? 0xe48024 : 0x24ccbd);
+  }
   marker.rotation.y = t * 0.002;
   let diff = stops[step] - p.x,
     near = Math.abs(diff) < 1.65;
@@ -707,6 +805,19 @@ function frame(t) {
   mira.visible = d > 1.12;
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
+}
+const night = new T.Color(0x77658a);
+const beacons = [];
+for (const x of [-36, -32, -24, -16, -8, 0]) {
+  const lamp = group(scene, x, 3.72, 1.94);
+  cloth(lamp, metal, 0, 0.28, -0.09, 0.09, 0.08, 0.51);
+  cloth(lamp, gold, 0, 0.17, 0, 0.27, 0.09, 0.27);
+  const bulb = oval(lamp, lit, 0, 0, 0, 0.094, 0.16, 0.094);
+  bulb.material.emissive.setHex(0xffad50);
+  beacons.push(bulb);
+  cloth(lamp, metal, 0, -0.17, 0, 0.22, 0.05, 0.22);
+  for (const side of [-1, 1])
+    cloth(lamp, metal, side * 0.096, 0, 0, 0.023, 0.34, 0.024);
 }
 const rim = new T.DirectionalLight(0xffe3bd, 1.6);
 rim.position.set(8, 5, 6);

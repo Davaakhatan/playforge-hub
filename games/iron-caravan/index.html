@@ -1,4 +1,18 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Iron Caravan • Last Departure</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#140f0e;color:#ffeacd;font:18px Georgia;overflow:hidden}canvas,#opening,#hud{position:fixed;inset:0;width:100%;height:100%}#opening{background:#140f0e url(ART) center/contain no-repeat;display:grid;place-items:end center;padding:3vh}button{color:#ffeacd;background:#241811eb;border:1px solid #eabb79;border-radius:6px;padding:13px 18px;font:inherit;cursor:pointer}button:hover{background:#683b20}#hud{pointer-events:none;background:radial-gradient(ellipse,transparent 56%,#210c043d);text-shadow:0 2px 5px black}header{display:flex;justify-content:space-between;padding:3vmin;gap:20px;background:linear-gradient(#170c06bb,transparent);height:110px;font-size:clamp(14px,2vw,21px)}strong{letter-spacing:2px;font-weight:400}small{font:12px system-ui;letter-spacing:2px;color:#f4be79;display:block;margin-bottom:7px}#task{text-align:right}footer{position:absolute;bottom:3%;width:100%;text-align:center;font:14px system-ui}#action{position:absolute;right:3%;bottom:8%;pointer-events:auto}#pad{position:absolute;bottom:5%;left:4%;width:112px;height:112px;border:1px solid #ffedbd88;border-radius:100%;pointer-events:auto;background:#26191166;display:grid;place-items:center}#stick{width:45px;height:45px;background:#ffe4af88;border-radius:50%}#dialog{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);background:linear-gradient(110deg,#1a1210fa,#2e201bf0);padding:22px;width:min(92%,640px);border-top:2px solid #bd8852;line-height:1.45;max-height:90%;overflow:auto}#dialog button{font:15px system-ui;margin:5px 8px 0 0}p{margin:.5em 0} [hidden]{display:none!important}@media(pointer:fine){#pad{display:none}}@media(pointer:coarse),(max-width:780px){footer{display:none}#dialog{font-size:16px}#action{max-width:48%}}
+
+#dialog{touch-action:pan-y;max-height:88dvh}
+#signals{font-size:clamp(14px,2vh,18px);text-align:center;touch-action:pan-y}
+#signals h2{margin:0;font-weight:normal}
+.rails{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:repeat(3,1fr);align-items:center;gap:3px;color:#eac78e;font:14px system-ui}
+.rails b:first-child{grid-area:2/1;text-align:right}
+.rails b:nth-child(3){grid-area:1/3;text-align:left}
+.rails b:last-child{grid-area:3/3;text-align:left}
+#tiles{grid-area:1/2/4/3;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#tiles button{margin:0;padding:0;width:clamp(40px,min(15vw,8vh),76px);aspect-ratio:1;color:#c99260;border-color:#91623a}
+#tiles svg{display:block;width:100%;pointer-events:none}
+#tiles .powered{color:#85fff3;background:#183e3d;border-color:#75d4cb}
+#dialog *{touch-action:pan-y}
+@media(max-height:510px){#dialog{padding:10px}#signals h2{display:none}#signals p{margin:3px}#commands button{padding:7px}}
 </style><body><div id=hud hidden><header><strong><small>CINDER JUNCTION</small>MIRA SABLE</strong><div id=task></div></header><footer>WASD / arrows to move　 •　 Drag to look　 •　 E to interact　 •　 R to recenter</footer><div id=pad><div id=stick></div></div><button id=action></button></div><section id=dialog hidden></section><div id=opening><button id=start disabled>Preparing the Wayfarer…</button></div><script>CODE</script></body></html>
