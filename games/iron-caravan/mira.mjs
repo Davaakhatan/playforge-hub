@@ -34,6 +34,26 @@ export function createMira(scene) {
       rgb = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < rgb.length; i += 3) tint.toArray(rgb, i);
     g.setAttribute("color", new T.BufferAttribute(rgb, 3));
+    const family = [coat, canvas, trim, rust, 0x70221e, 0xab4130].includes(
+      color,
+    )
+      ? 3
+      : [saddle, hide].includes(color)
+        ? 4
+        : color === brass
+          ? 9
+          : color === steel
+            ? 2
+            : [skin, 0xc78056].includes(color)
+              ? 8
+              : 5;
+    g.setAttribute(
+      "finish",
+      new T.BufferAttribute(
+        new Float32Array(g.attributes.position.count).fill(family),
+        1,
+      ),
+    );
     batches.get(parent).push(g);
   }
   function oval(p, c, x, y, z, w, h, d, a = 0) {
@@ -613,18 +633,29 @@ export function createMira(scene) {
     return g;
   });
   const hook = joint(limbs[1].elbow, 0.081, -0.293, -0.024);
+  let drift = 0,
+    driftRate = 0,
+    lean = 0;
   let stride = 0,
     gait = 0;
   function pose(t, dt, speed, fly, ready) {
     stride = T.MathUtils.damp(stride, speed, 12, dt);
     gait += dt * (7 + stride * 5);
+    // A damped spring lets loose cloth lag behind starts and settle on landing.
+    for (let remaining = dt; remaining > 0; remaining -= 0.012) {
+      const h = Math.min(0.012, remaining);
+      driftRate += ((stride + fly * 0.48 - drift) * 75 - 12 * driftRate) * h;
+      drift += driftRate * h;
+    }
+    lean = T.MathUtils.damp(lean, speed - stride, 10, dt);
+
     const pull = fly ? Math.sin(fly * Math.PI) : 0;
     torso.position.y =
       0.94 + 0.004 * Math.sin(t * 2.7) + 0.007 * stride * Math.cos(gait * 2);
     // Lower the pelvis as the supporting leg reaches forward.
     const drop = 0.841 * (1 - Math.cos(Math.sin(gait) * stride * 0.46));
     torso.position.y -= drop;
-    torso.rotation.x = -0.15 * stride - 0.19 * pull;
+    torso.rotation.x = -0.15 * stride - 0.19 * pull - lean * 0.24;
     torso.rotation.y =
       0.12 * stride * Math.sin(gait) + 0.04 * Math.sin(t * 1.42);
     head.rotation.y = -torso.rotation.y * 0.73 + 0.086 * Math.sin(t * 1.06);
@@ -659,7 +690,7 @@ export function createMira(scene) {
         const flare =
           v *
           v *
-          (0.055 + 0.045 * Math.sin(t * 4 + i) + 0.15 * stride + 0.135 * pull);
+          (0.055 + 0.045 * Math.sin(t * 4 + i) + 0.15 * drift + 0.135 * pull);
         const a = u * 1.58;
         pos.setXYZ(
           j,
@@ -682,16 +713,14 @@ export function createMira(scene) {
         p.setXYZ(
           k,
           -0.062 -
-            f * (0.42 - i * 0.12) * (1 - 0.56 * stride) +
+            f * (0.42 - i * 0.12) * (1 - 0.56 * drift) +
             0.038 * f * Math.sin(wave),
           0.56 +
             b * (0.108 - i * 0.026) -
             (0.26 + i * 0.08) * f +
             0.064 * f * Math.sin(wave) +
             0.032 * Math.sin(10 * b + wave) * f,
-          0.095 +
-            f * (0.3 + stride * 0.39) +
-            0.046 * Math.sin(6 * b + wave) * f,
+          0.095 + f * (0.3 + drift * 0.39) + 0.046 * Math.sin(6 * b + wave) * f,
         );
       }
       p.needsUpdate = true;

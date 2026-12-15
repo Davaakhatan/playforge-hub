@@ -68,9 +68,9 @@ export function valley(scene, rand, box, rod) {
     face(a, c, d, color, s * 0.97);
   }
   function mesa(x, z, r, h, y) {
-    const n = 22,
+    const n = 44,
       offset = rand() * tau,
-      profile = Array.from({ length: n }, () => 0.8 + rand() * 0.34);
+      profile = Array.from({ length: n }, () => 0.78 + rand() * 0.39);
     let prev;
     for (const [height, width, col] of [
       [0, 1.5, 0],
@@ -165,6 +165,36 @@ export function valley(scene, rand, box, rod) {
         l = h * (0.36 + rand() * 0.47),
         dx = Math.sin(a) * l,
         dz = Math.cos(a) * l;
+      if (y > 4) {
+        // Near-camera leaves have a bent midrib, tapered tips and curled margins.
+        const leaf = (t, s) => {
+          const w = 0.126 * s * Math.sin(t * Math.PI) ** 0.8;
+          return [
+            x + dx * t + w * dz,
+            y +
+              l *
+                (0.93 * t +
+                  0.28 * Math.sin(t * Math.PI) -
+                  0.37 * t * t -
+                  0.26 * Math.abs(w)),
+            z + dz * t - w * dx,
+          ];
+        };
+        for (let j = 0; j < 6; j++)
+          for (const side of [-1, 1]) {
+            const start = j / 6,
+              end = (j + 1) / 6;
+            quad(
+              leaf(start, 0),
+              leaf(start, side),
+              leaf(end, side),
+              leaf(end, 0),
+              green,
+              0.51 + j * 0.13,
+            );
+          }
+        continue;
+      }
       const middle = [x + dx * 0.52, y + l * 0.72, z + dz * 0.52],
         tip = [x + dx, y + l * 0.64, z + dz];
       for (let s of [-0.15, 0.15]) {
@@ -427,6 +457,9 @@ export function valley(scene, rand, box, rod) {
     sway[i] = Math.min(1, Math.max(0, h > 4 ? h - 4.38 : h));
   }
   geo.setAttribute("sway", new T.BufferAttribute(sway, 1));
+  const family = new Float32Array(xyz.length / 3).fill(5);
+  family.fill(6, 0, foliageStart);
+  geo.setAttribute("finish", new T.BufferAttribute(family, 1));
   const details = new T.Mesh(
     geo,
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }),

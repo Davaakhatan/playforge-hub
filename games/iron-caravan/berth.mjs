@@ -1,3 +1,5 @@
+import panorama from "./rust-valley.webp";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -11,8 +13,35 @@ export function sleepingCar() {
     linen = 0xe5cea1,
     blue = 0x284957;
   const cube = new T.BoxGeometry();
+  const sunset = new T.TextureLoader().load(panorama);
+  sunset.colorSpace = T.SRGBColorSpace;
+  const view = new T.MeshBasicMaterial({
+    map: sunset,
+    color: 0xa2acdc,
+    toneMapped: false,
+  });
   function slab(x, y, z, w, h, d, c, angle = 0) {
-    const g = cube.clone().scale(w, h, d).rotateZ(angle).translate(x, y, z);
+    const soft = (c === linen || c === blue) && h > 0.1;
+    const base = soft
+      ? new RoundedBoxGeometry(w, h, d, 4, h * 0.49)
+      : cube.clone().scale(w, h, d);
+    if (soft) {
+      const pos = base.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i),
+          v = pos.getZ(i);
+        const puff = (1 - ((u * 2) / w) ** 2) * (1 - ((v * 2) / d) ** 2);
+        pos.setY(
+          i,
+          pos.getY(i) +
+            puff * (w < 1 ? 0.094 : 0.025) +
+            0.006 * Math.sin(22 * u + v * 5),
+        );
+      }
+      base.computeVertexNormals();
+    }
+    base.rotateZ(angle).translate(x, y, z);
+    const g = base.index ? base.toNonIndexed() : base;
     if (!groups.has(c)) groups.set(c, []);
     groups.get(c).push(g);
   }
@@ -24,7 +53,17 @@ export function sleepingCar() {
   for (let x of [-5.4, 5.4]) slab(x, 1.75, 0, 0.18, 3.5, 4.8, wood);
   for (let x of [-3.8, 0, 3.8]) {
     slab(x, 2.15, -2.31, 2.22, 1.86, 0.17, iron);
-    slab(x, 2.15, -2.19, 2.04, 1.65, 0.08, 0x526695);
+    const pane = new T.PlaneGeometry(2.04, 1.65);
+    const uv = pane.attributes.uv;
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(
+        i,
+        0.43 + x * 0.062 + uv.getX(i) * 0.126,
+        0.402 + uv.getY(i) * 0.202,
+      );
+    const windowView = new T.Mesh(pane, view);
+    windowView.position.set(x, 2.15, -2.16);
+    room.add(windowView);
     for (let i of [-0.56, 0, 0.56])
       slab(x + i, 2.15, -2.1, 0.038, 1.68, 0.05, brass);
     slab(x, 2.35, -2.08, 2.05, 0.06, 0.06, brass);
@@ -76,6 +115,46 @@ export function sleepingCar() {
     slab(0, 0.096, z, 9.8, 0.007, 0.04, brass);
   for (let x of [-0.93, 0.93]) slab(x, 0.53, -1.55, 0.1, 1, 0.67, wood);
   slab(0, 1.06, -1.55, 2.44, 0.14, 1, wood);
+  // Ledger, loose pages, inkwell and brass drawer pulls on the clue desk.
+  for (const x of [-0.68, 0.68]) {
+    slab(x, 0.94, -1.51, 0.81, 0.16, 0.79, wood);
+    slab(x, 0.94, -1.095, 0.105, 0.036, 0.045, brass);
+  }
+  for (let i = 0; i < 4; i++)
+    slab(
+      -0.18 + i * 0.023,
+      1.14 + i * 0.007,
+      -1.41 + i * 0.01,
+      0.45,
+      0.006,
+      0.41,
+      linen,
+    );
+  for (let i = 0; i < 7; i++)
+    slab(
+      -0.11,
+      1.169,
+      -1.56 + i * 0.042,
+      i === 6 ? 0.17 : 0.32,
+      0.003,
+      0.007,
+      iron,
+    );
+  const ink = new T.Mesh(
+    new T.LatheGeometry(
+      [
+        [0.076, 0],
+        [0.09, 0.07],
+        [0.084, 0.12],
+        [0.046, 0.15],
+        [0.049, 0.185],
+      ].map((v) => new T.Vector2(...v)),
+    ),
+    new T.MeshStandardMaterial({ color: iron }),
+  );
+  ink.position.set(-0.74, 1.14, -1.44);
+  room.add(ink);
+  slab(-0.81, 1.42, -1.43, 0.019, 0.43, 0.019, brass, 0.36);
   for (let i = 0; i < 6; i++)
     slab(0.61, 1.17 + i * 0.075, -1.49, 0.65, 0.07, 0.56, i % 2 ? linen : blue);
   for (const [c, parts] of groups) {
