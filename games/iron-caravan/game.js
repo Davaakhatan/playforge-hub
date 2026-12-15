@@ -1,3 +1,4 @@
+import { locomotive } from "./locomotive.mjs";
 import { valley } from "./valley.mjs";
 import { sleepingCar } from "./berth.mjs";
 import { initial, signalBoard } from "./signal.mjs";
@@ -103,7 +104,7 @@ function sign(text, x, y, z, w, h) {
   mesh.position.set(x, y, z);
   scene.add(mesh);
 }
-sign("WAYFARER", 0.6, 2.76, 1.19, 3, 0.5);
+sign("WAYFARER", 1.35, 2.91, 1.19, 1.85, 0.42);
 for (let i = 0; i < 5; i++) {
   let x = -8 - i * 8;
   box(x, 1.1, 0, 7.9, 0.4, 3.8, metal);
@@ -204,8 +205,15 @@ for (let [x, y, z, w] of [
   [-16, 1.3, 5.3, 44],
 ]) {
   for (let j = -w / 2; j <= w / 2; j += 2) {
+    if (y === 4 && j === 0) continue;
     rod(x + j, y + 0.5, z, 0.045, 1, metal);
     for (let h of [0.09, 0.48, 0.96]) rod(x + j, y + h, z, 0.071, 0.084, gold);
+  }
+  // Leave an open boarding bay in front of the grapple point.
+  if (y === 4) {
+    for (const x of [6, 12])
+      for (const dy of [0.48, 1]) box(x, y + dy, z, 2, 0.068, 0.068, metal);
+    continue;
   }
   for (let dy of [0.48, 1])
     box(
@@ -988,6 +996,7 @@ new GLTFLoader().parse(
       }
     });
     scene.add(g.scene);
+    locomotive(scene);
     scene.traverse((o) => {
       if (o.material?.isMeshStandardMaterial) weather(o.material);
     });
