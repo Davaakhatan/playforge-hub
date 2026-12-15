@@ -1,3 +1,5 @@
+import { atmosphere } from "./atmosphere.mjs";
+import { finish } from "./finish.mjs";
 import { createMira } from "./mira.mjs";
 import { locomotive } from "./locomotive.mjs";
 import { valley } from "./valley.mjs";
@@ -43,7 +45,7 @@ sun.shadow.mapSize.set(1536, 1536);
 sun.shadow.normalBias = 0.048;
 sun.shadow.bias = -0.00045;
 sun.castShadow = true;
-scene.add(sun, sun.target, new T.HemisphereLight(0xfff4eb, 0xc79289, 1.72));
+scene.add(sun, sun.target, new T.HemisphereLight(0xc7d9ff, 0xb88066, 1.31));
 const cube = new T.BoxGeometry(),
   round = new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
   ball = new T.SphereGeometry(1, 24, 16),
@@ -360,6 +362,7 @@ function reset() {
 }
 function say(name, line, options) {
   walking = false;
+  velocity.set(0, 0);
   keys = {};
   dx = dy = 0;
   hud.hidden = true;
@@ -606,6 +609,7 @@ onkeydown = (e) => {
 onkeyup = (e) => (keys[e.code] = false);
 onblur = () => {
   walking = false;
+  velocity.set(0, 0);
   keys = {};
   dx = dy = 0;
 };
@@ -640,7 +644,9 @@ canvas.onpointermove = (e) => {
 };
 canvas.onwheel = (e) =>
   (dist = T.MathUtils.clamp(dist + e.deltaY * 0.003, 2, 7));
-const launch = new V();
+const lighting = atmosphere(scene, inside, mira);
+const launch = new V(),
+  velocity = new T.Vector2();
 let last = 0;
 function frame(t) {
   let dt = Math.min((t - last) / 1000, 0.16);
@@ -662,6 +668,19 @@ function frame(t) {
     z = dir * Math.sin(yaw);
   }
   let speed = Math.min(1, Math.hypot(x, z));
+  if (fly || !dialog.hidden) {
+    velocity.set(0, 0);
+    speed = 0;
+  } else {
+    const scale = speed / Math.max(Math.hypot(x, z), 0.0001);
+    const targetX = (x * Math.cos(yaw) + z * Math.sin(yaw)) * scale;
+    const targetZ = (z * Math.cos(yaw) - x * Math.sin(yaw)) * scale;
+    const drag = speed ? 14 : 22;
+    velocity.x = T.MathUtils.damp(velocity.x, targetX, drag, dt);
+    velocity.y = T.MathUtils.damp(velocity.y, targetZ, drag, dt);
+    speed = velocity.length();
+    if (speed < 0.01) speed = 0;
+  }
   if (fly) {
     fly = Math.min(1, fly + dt * 0.52);
     let f = fly * fly * (3 - 2 * fly);
@@ -677,7 +696,9 @@ function frame(t) {
       reset();
     }
   } else if (speed && dialog.hidden) {
-    let a = yaw + Math.atan2(-x, -z);
+    const ox = p.x,
+      oz = p.z;
+    let a = Math.atan2(-velocity.x, -velocity.y);
     p.x = T.MathUtils.clamp(
       p.x - Math.sin(a) * dt * 5 * speed,
       indoor ? -4.85 : step ? -37.6 : 5.4,
@@ -687,6 +708,10 @@ function frame(t) {
       p.z - Math.cos(a) * dt * 5 * speed,
       indoor ? -0.14 : step ? 2.35 : 10.55,
       indoor ? 1.96 : step ? 4.89 : 15.6,
+    );
+    speed = Math.min(
+      1,
+      Math.hypot(p.x - ox, p.z - oz) / Math.max(0.0001, dt * 5),
     );
     mira.rotation.y +=
       Math.atan2(Math.sin(a - mira.rotation.y), Math.cos(a - mira.rotation.y)) *
@@ -762,6 +787,7 @@ function frame(t) {
     mira.visible = true;
   }
   updateValley(cam, step >= 6, dt);
+  lighting(dt, indoor, step, fly);
   renderer.render(indoor ? inside : scene, cam);
   requestAnimationFrame(frame);
 }
@@ -778,70 +804,13 @@ for (const x of [-36, -32, -24, -16, -8, 0]) {
   for (const side of [-1, 1])
     cloth(lamp, metal, side * 0.096, 0, 0, 0.023, 0.34, 0.024);
 }
-const rim = new T.DirectionalLight(0xffe3bd, 0.69);
+const rim = new T.DirectionalLight(0xffe3bd, 0.85);
 rim.position.set(8, 5, 6);
 scene.add(rim);
-const noiseMap = new T.DataTexture(
-  Uint8Array.from({ length: 256 * 256 }, () => rand() * 256),
-  256,
-  256,
-  T.RedFormat,
-);
-noiseMap.wrapS = noiseMap.wrapT = T.RepeatWrapping;
-noiseMap.generateMipmaps = true;
-noiseMap.minFilter = T.LinearMipMapLinearFilter;
-noiseMap.magFilter = T.LinearFilter;
-noiseMap.needsUpdate = true;
-function weather(material) {
-  const kind = material.userData.surface || 0;
-  material.customProgramCacheKey = () =>
-    material.userData.wind ? "wind" : "still";
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.dust = { value: noiseMap };
-    shader.uniforms.kind = { value: kind };
-    shader.vertexShader =
-      "varying vec3 surfacePos;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\n surfacePos=position;",
-      );
-    if (material.userData.wind) {
-      shader.uniforms.wind = material.userData.wind;
-      shader.vertexShader =
-        "attribute float sway;uniform float wind;\n" +
-        shader.vertexShader.replace(
-          "surfacePos=position;",
-          `surfacePos=position;
-      transformed.x+=sway*sway*.085*(sin(position.x*1.7+wind*2.)+.42*sin(wind*3.+position.z*3.));`,
-        );
-    }
-    shader.fragmentShader =
-      "uniform sampler2D dust; uniform float kind; varying vec3 surfacePos;\n" +
-      shader.fragmentShader.replace(
-        "#include <color_fragment>",
-        `
- #include <color_fragment>
- vec2 coord=surfacePos.xz+vec2(.39,.87)*surfacePos.y;
- vec2 uvRock=coord*.03;
- float broad=texture2D(dust,uvRock*.18).r;
- float mottle=texture2D(dust,uvRock).r;
- float speck=texture2D(dust,uvRock*14.).r;
- if(kind>1.5){
- float fibre=texture2D(dust,vec2(coord.x*1.72+.015*mottle,coord.y*.047)).r;
- float knot=sin(coord.x*280.+mottle*5.+fibre*3.);
- diffuseColor.rgb*=vec3(.82,.95,1.16)*(.32+.65*fibre+.22*broad+.21*speck+.115*knot);
- }else{
- diffuseColor.rgb*=.55+.32*broad+.27*mottle+.31*speck;
- if(kind>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.115,.044),smoothstep(.61,.86,mottle*.5+speck*.5)*.63);
- }
- `,
-      );
-  };
-}
 new GLTFLoader().parse(
   train.buffer.slice(train.byteOffset, train.byteOffset + train.byteLength),
   "",
-  (g) => {
+  async (g) => {
     g.scene.traverse((m) => {
       if (m.isMesh) {
         m.castShadow = m.receiveShadow = true;
@@ -850,10 +819,13 @@ new GLTFLoader().parse(
     });
     scene.add(g.scene);
     locomotive(scene);
-    scene.traverse((o) => {
-      if (o.material?.isMeshStandardMaterial && !o.material.userData.tailored)
-        weather(o.material);
-    });
+    try {
+      await finish(renderer, scene, inside);
+    } catch (e) {
+      console.error(e);
+      $("start").textContent = "Materials failed to load";
+      return;
+    }
     $("start").disabled = false;
     $("start").textContent = "Begin  •  Last Departure";
     $("start").onclick = () => {

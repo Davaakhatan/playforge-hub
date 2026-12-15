@@ -164,6 +164,10 @@ export function watercourse(scene, rand, sky, dusk) {
   g.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   g.computeVertexNormals();
+  g.setAttribute(
+    "finish",
+    new T.BufferAttribute(new Float32Array(vertices.length / 3).fill(6), 1),
+  );
   const banks = new T.Mesh(
     g,
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
