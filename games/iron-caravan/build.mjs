@@ -9,7 +9,7 @@ const bundle = await build({
   bundle: true,
   minify: true,
   write: false,
-  loader: { ".glb": "binary" },
+  loader: { ".glb": "binary", ".webp": "dataurl" },
 });
 
 const template = fs.readFileSync(base + "index.html", "utf8");

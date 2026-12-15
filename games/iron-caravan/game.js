@@ -1,3 +1,4 @@
+import { valley } from "./valley.mjs";
 import { sleepingCar } from "./berth.mjs";
 import { initial, signalBoard } from "./signal.mjs";
 const turns = initial.slice();
@@ -24,9 +25,9 @@ function resize() {
 }
 onresize = resize;
 resize();
-scene.fog = new T.FogExp2(0xf1b293, 0.016);
-const sun = new T.DirectionalLight(0xffd49c, 3.2);
-sun.position.set(-33, 19, 3);
+scene.fog = new T.FogExp2(0xdca597, 0.016);
+const sun = new T.DirectionalLight(0xffd59c, 4.25);
+sun.position.set(-37, 13, -8);
 sun.target.position.set(-10, 0, 0);
 Object.assign(sun.shadow.camera, {
   left: -22,
@@ -36,26 +37,11 @@ Object.assign(sun.shadow.camera, {
   near: 0.2,
   far: 80,
 });
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.normalBias = 0.025;
+sun.shadow.mapSize.set(1536, 1536);
+sun.shadow.normalBias = 0.048;
+sun.shadow.bias = -0.00045;
 sun.castShadow = true;
 scene.add(sun, sun.target, new T.HemisphereLight(0xfff4eb, 0xc79289, 1.72));
-scene.add(
-  new T.Mesh(
-    new T.SphereGeometry(230, 48, 24),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      vertexShader:
-        "varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 v;
-float hash(vec2 p){return fract(sin(dot(p,vec2(41.1,289.7)))*43758.5);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-void main(){vec3 d=normalize(v);float r=distance(d,normalize(vec3(-1.,.17,-.38)));vec2 p=d.xz/max(.02,d.y)*1.7;
-float n=noise(p)*.5+noise(p*2.)*.25+noise(p*4.)*.125+noise(p*8.)*.06;
-vec3 color=mix(vec3(1,.72,.5),vec3(.26,.38,.56),smoothstep(.03,.52,d.y));color=mix(color,vec3(.96,.79,.73),smoothstep(.38,.7,n)*smoothstep(.03,.17,d.y));gl_FragColor=vec4(color+vec3(1.,.61,.21)*(.032/max(.02,r)+.5*(1.-smoothstep(.022,.024,r))),1.);}`,
-    }),
-  ),
-);
 const cube = new T.BoxGeometry(),
   round = new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
   ball = new T.SphereGeometry(1, 24, 16),
@@ -96,32 +82,12 @@ function rand() {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 }
-box(0, -0.24, 0, 270, 0.38, 270, 0xbf7850);
-for (let i = 0; i < 190; i++) {
-  let angle = rand() * 6.28,
-    r = 40 + rand() * 70,
-    x = r * Math.cos(angle),
-    z = r * Math.sin(angle),
-    h = 3 + rand() ** 3 * 24;
-  for (let j = 0; j < 4; j++)
-    part(
-      rock,
-      [0x984933, 0xb75936, 0xcd7148, 0xe69a64][j],
-      x,
-      h * j * 0.23,
-      z,
-      14 - j * 2,
-      h * 0.38,
-      12 - j * 2,
-      null,
-      rand() * 0.18,
-    );
-}
+const updateValley = valley(scene, rand, box, rod);
 for (let i = 0; i < 1900; i++) {
   let x = rand() * 100 - 58,
     z = rand() * 42 - 20,
-    r = rand() ** 3 * 0.66 + 0.035;
-  if (Math.abs(z) > 5)
+    r = rand() ** 4 * 0.38 + 0.035;
+  if (Math.abs(z) > 5 && z > -5 && z < 11)
     part(
       rock,
       i % 2 ? 0xa45238 : 0xe29964,
@@ -134,19 +100,6 @@ for (let i = 0; i < 1900; i++) {
       null,
       rand(),
     );
-}
-for (let x = -80; x < 72; x += 6) {
-  box(x, 7, -24, 6, 0.4, 1.8, metal);
-  box(x, 3.5, -24, 0.4, 7, 0.6, metal);
-  for (let s of [-1, 1])
-    box(x + s * 1.5, 5, -24, 0.24, 5, 0.4, metal, null, -s * 0.66);
-  rod(x, 7.8, -23.2, 0.055, 1.4, metal);
-  box(x, 8.4, -23.2, 6, 0.08, 0.08, metal);
-}
-for (let x of [-25, -19, -13]) {
-  rod(x, 9, -37, 2.4, 18, metal);
-  for (let y = 3; y < 20; y += 3) rod(x, y, -37, 2.6, 0.25, gold);
-  rod(x, 20, -37, 1.2, 5, red);
 }
 for (let s of [-1, 1]) box(-10, 0.08, s, 102, 0.13, 0.15, metal);
 for (let x = -60; x < 40; x += 0.64) box(x, 0, 0, 0.26, 0.1, 3.1, oak);
@@ -261,18 +214,20 @@ for (let [x, y, z, w] of [
   [9, 4, 10, 8],
   [-16, 1.3, 5.3, 44],
 ]) {
-  for (let j = -w / 2; j <= w / 2; j += 2)
-    rod(x + j, y + 0.5, z, 0.045, 1, gold);
-  for (let dy of [0.48, 1]) box(x, y + dy, z, w, 0.055, 0.055, metal);
-}
-for (let x of [0, 13]) rod(x, 6.5, 10, 0.15, 5, metal);
-box(6.5, 9, 10, 13.3, 0.32, 0.3, metal);
-for (let i = 0; i < 1300; i++) {
-  let x = rand() * 48 - 36,
-    z = 6 + rand() * 3.6,
-    h = rand() * 0.85;
-  part(rock, 0x66753b, x, h * 0.5, z, 0.16, h, 0.2, null, rand());
-  part(rock, i % 3 ? 0xffd77a : 0x985491, x, h, z, 0.08, 0.1, 0.08);
+  for (let j = -w / 2; j <= w / 2; j += 2) {
+    rod(x + j, y + 0.5, z, 0.045, 1, metal);
+    for (let h of [0.09, 0.48, 0.96]) rod(x + j, y + h, z, 0.071, 0.084, gold);
+  }
+  for (let dy of [0.48, 1])
+    box(
+      x,
+      y + dy,
+      z,
+      w,
+      dy === 1 ? 0.093 : 0.044,
+      dy === 1 ? 0.093 : 0.044,
+      metal,
+    );
 }
 for (let i = 0; i < 5; i++) {
   let x = -8 - i * 8;
@@ -289,37 +244,6 @@ for (let i = 0; i < 5; i++) {
         box(x + j - 0.46 + k * 0.16, 1.97, 1.65, 0.016, 1.11, 0.02, 0x492c21);
   }
 }
-for (let x of [1, 3, 5, 11]) {
-  box(x, 4.25, 10.29, 1.85, 0.5, 0.52, oak);
-  for (let i = 0; i < 75; i++) {
-    let a = x + rand() * 1.8 - 0.9,
-      b = 4.46 + rand() * 0.5,
-      c = 10.17 + rand() * 0.34;
-    part(
-      rock,
-      i % 2 ? 0x485425 : 0x748035,
-      a,
-      b,
-      c,
-      0.083,
-      0.185,
-      0.066,
-      null,
-      rand() * 3,
-    );
-    if (i % 3 === 0)
-      part(
-        rock,
-        i % 2 ? 0xa262b1 : 0xffbc4a,
-        a,
-        b + 0.15,
-        c,
-        0.055,
-        0.083,
-        0.055,
-      );
-  }
-}
 for (let { g, c, ms } of batches.values()) {
   let mat = new T.MeshStandardMaterial({
     color: c,
@@ -332,6 +256,7 @@ for (let { g, c, ms } of batches.values()) {
   );
   mesh.receiveShadow = true;
   mesh.castShadow = ms.length < 1000;
+  mat.userData.surface = c === 0x925638 || c === 0x73412c ? 2 : 1;
   scene.add(mesh);
 }
 const group = (parent, x, y, z) => {
@@ -986,6 +911,7 @@ function frame(t) {
       Math.min(dt * 6, 1);
     mira.visible = true;
   }
+  updateValley(cam, step >= 6, dt);
   renderer.render(indoor ? inside : scene, cam);
   requestAnimationFrame(frame);
 }
@@ -1002,20 +928,52 @@ for (const x of [-36, -32, -24, -16, -8, 0]) {
   for (const side of [-1, 1])
     cloth(lamp, metal, side * 0.096, 0, 0, 0.023, 0.34, 0.024);
 }
-const rim = new T.DirectionalLight(0xffe3bd, 1.6);
+const rim = new T.DirectionalLight(0xffe3bd, 0.69);
 rim.position.set(8, 5, 6);
 scene.add(rim);
+const noiseMap = new T.DataTexture(
+  Uint8Array.from({ length: 256 * 256 }, () => rand() * 256),
+  256,
+  256,
+  T.RedFormat,
+);
+noiseMap.wrapS = noiseMap.wrapT = T.RepeatWrapping;
+noiseMap.generateMipmaps = true;
+noiseMap.minFilter = T.LinearMipMapLinearFilter;
+noiseMap.magFilter = T.LinearFilter;
+noiseMap.needsUpdate = true;
 function weather(material) {
+  const kind = material.userData.surface || 0;
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <color_fragment>",
-      `
-#include <color_fragment>
-
-float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-diffuseColor.rgb*=.84+.31*grain;
-`,
-    );
+    shader.uniforms.dust = { value: noiseMap };
+    shader.uniforms.kind = { value: kind };
+    shader.vertexShader =
+      "varying vec3 surfacePos;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n surfacePos=position;",
+      );
+    shader.fragmentShader =
+      "uniform sampler2D dust; uniform float kind; varying vec3 surfacePos;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+ #include <color_fragment>
+ vec2 coord=surfacePos.xz+vec2(.39,.87)*surfacePos.y;
+ vec2 uvRock=coord*.03;
+ float broad=texture2D(dust,uvRock*.18).r;
+ float mottle=texture2D(dust,uvRock).r;
+ float speck=texture2D(dust,uvRock*14.).r;
+ if(kind>1.5){
+ float fibre=texture2D(dust,vec2(coord.x*1.72+.015*mottle,coord.y*.047)).r;
+ float knot=sin(coord.x*280.+mottle*5.+fibre*3.);
+ diffuseColor.rgb*=vec3(.82,.95,1.16)*(.32+.65*fibre+.22*broad+.21*speck+.115*knot);
+ }else{
+ diffuseColor.rgb*=.55+.32*broad+.27*mottle+.31*speck;
+ if(kind>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.115,.044),smoothstep(.61,.86,mottle*.5+speck*.5)*.63);
+ }
+ `,
+      );
   };
 }
 new GLTFLoader().parse(
