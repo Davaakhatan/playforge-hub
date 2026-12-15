@@ -53,7 +53,10 @@ const base = process.env.STUDIO_URL || "http://127.0.0.1:3000";
         tidebreak.start(ch, false);
         tidebreak.view.yaw = 0.3;
       }, ch);
-      await page.waitForTimeout(300);
+      await page.waitForFunction(ch=>{
+        const game=window.tidebreak;
+        return game?.sim.ch===ch && document.querySelector('#chapter').textContent.trim()==='/ 0'+(ch+1) && !game.view.renderer.getContext().isContextLost();
+      },ch,{timeout:30000});
       const r = await page.evaluate(() => ({
         ch: tidebreak.sim.ch,
         calls: tidebreak.view.renderer.info.render.calls,

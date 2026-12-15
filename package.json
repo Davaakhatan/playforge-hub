@@ -23,7 +23,7 @@
     "prebuild": "npm run games",
     "postbuild": "node scripts/publish-catalog.mjs",
     "mobile:sync": "npm run games && node scripts/mobile.mjs",
-    "test:tidebreak": "node --test games/tidebreak/model.test.mjs"
+    "test:tidebreak": "node --test games/tidebreak/*.test.mjs"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

@@ -63,3 +63,13 @@ The game player now remounts the frame on restart, measures the actual header he
 The games source is pinned to commit `854e09beb7700548406f9ee67bd3df8ff787ec4b`. That change prevents duplicate Horror endings, blocks loss callbacks after escape and adds a mobile Close note control. Mobile sync regenerates iOS/Android projects with version 2.2.0/build 22; store signing, device builds and publication remain separate release steps.
 
 The dependency update moves Zod to 4.6.7 and source-map-js to 1.2.2 to resolve GHSA-mrhx-c7xc-m3w5 and GHSA-68fv-2mgg-jv7q. A clean production-dependency audit is useful evidence, not a complete application penetration test.
+
+## Visual refinement — December 15, 2026
+
+Tidebreak is classified as **Medium** and Emberbound as **Mini**. Catalog sync corrects existing rows as well as new installations, while retaining game IDs and player data. The new bundled cover has its own filename to avoid showing a cached image of the old models; customized covers are preserved.
+
+This pass replaces the courier and guardians with shaped faces/helmets, fitted clothing, layered equipment, articulated knees/elbows and beveled accessories. Kest has segmented wings. Scenery now includes irregular layered shorelines, rooted branching trees, flagstone paving and individual arch stones. Procedural material variation, environment lighting and inexpensive contact shadows add surface detail and grounding. These remain stylized code-authored models, not a claim of finished cinematic character art.
+
+Geometry checks cover valid vertices/normals, upward-facing island caps, floor clearance, guardian animation and companion parts. Static geometry is batched by local group for culling; model-owned geometry is disposed on chapter changes. Test low and high graphics on actual devices before setting performance claims.
+
+The next large-game concept is [Iron Caravan](IRON_CARAVAN_PROPOSAL.md). It is a proposal, with a finished vertical slice required before expanding to full campaign production.

@@ -355,3 +355,14 @@ export function layout(ch) {
   enemies.push({ id: "boss", x: p.x, z: p.z, home: 7, type: "boss" });
   return { islands: a, objects, enemies };
 }
+
+// Shared by collision and render geometry so irregular shorelines stay honest.
+export function shoreRadius(radius, seed, angle) {
+  return (
+    radius *
+    (1.055 +
+      0.018 * Math.sin(angle * 7 + seed) +
+      0.025 * Math.sin(angle * 11 - seed * 0.2) +
+      0.014 * Math.sin(angle * 17))
+  );
+}
