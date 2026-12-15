@@ -1,3 +1,4 @@
+import { createMira } from "./mira.mjs";
 import { locomotive } from "./locomotive.mjs";
 import { valley } from "./valley.mjs";
 import { sleepingCar } from "./berth.mjs";
@@ -262,152 +263,13 @@ const group = (parent, x, y, z) => {
   m.position.set(x, y, z);
   return m;
 };
-const mira = group(scene, 9, 4, 13),
-  body = group(mira, 0, 0.94, 0),
-  legs = [],
-  arms = [];
-const leather = 0x492b20,
-  olive = 0x555039,
-  hair = 0x241917,
-  skin = 0xbb7550;
+const { root: mira, pose, hook } = createMira(scene);
 function cloth(p, c, x, y, z, w, h, d, angle = 0) {
   return part(round, c, x, y, z, w, h, d, p, angle);
 }
 function oval(p, c, x, y, z, w, h, d, angle = 0) {
   return part(ball, c, x, y, z, w, h, d, p, angle);
 }
-oval(body, olive, 0, 0.28, 0, 0.228, 0.345, 0.147);
-cloth(body, olive, 0, 0.05, 0, 0.41, 0.24, 0.29);
-cloth(body, leather, 0, 0.045, 0, 0.438, 0.087, 0.31);
-cloth(body, leather, 0.025, 0.326, 0.146, 0.062, 0.61, 0.028, -0.44);
-cloth(body, gold, 0.063, 0.417, 0.164, 0.077, 0.06, 0.02, -0.44);
-oval(body, skin, 0, 0.76, -0.025, 0.134, 0.181, 0.142);
-oval(body, hair, 0, 0.815, 0.02, 0.15, 0.168, 0.152);
-for (let i = 0; i < 18; i++)
-  oval(
-    body,
-    i % 2 ? hair : 0x35231b,
-    Math.sin(i) * 0.09,
-    0.765 + Math.cos(i) * 0.074,
-    0.157,
-    0.052,
-    0.077,
-    0.068,
-    i,
-  );
-for (let s of [-1, 1]) {
-  oval(body, hair, s * 0.117, 0.798, -0.056, 0.035, 0.125, 0.062, -s * 0.13);
-  oval(body, 0x2a1815, s * 0.057, 0.756, -0.155, 0.021, 0.009, 0.008);
-  oval(body, skin, s * 0.131, 0.719, 0, 0.022, 0.042, 0.023);
-  let l = group(mira, 0.112 * s, 0.94, 0),
-    k = group(l, 0, -0.42, 0);
-  legs.push([l, k]);
-  oval(l, metal, 0, -0.21, 0, 0.112, 0.292, 0.125);
-  cloth(k, metal, 0, -0.165, 0, 0.158, 0.43, 0.18);
-  cloth(k, leather, 0, -0.32, 0, 0.177, 0.3, 0.214);
-  cloth(k, leather, 0, -0.446, -0.048, 0.192, 0.144, 0.31);
-  cloth(l, leather, 0, -0.26, 0, 0.22, 0.061, 0.24);
-  let a = group(body, 0.219 * s, 0.49, 0),
-    el = group(a, 0, -0.295, 0);
-  arms.push(a);
-  a.rotation.z = 0.155 * s;
-  el.rotation.x = 0.37;
-  oval(a, olive, 0, -0.12, 0, 0.097, 0.218, 0.108);
-  cloth(a, 0x867357, 0, -0.249, 0, 0.182, 0.096, 0.19);
-  oval(el, skin, 0, -0.146, 0, 0.066, 0.19, 0.071);
-  cloth(el, leather, 0, -0.348, 0, 0.112, 0.163, 0.134);
-  if (s === 1) {
-    cloth(el, metal, 0, -0.17, 0, 0.177, 0.29, 0.188);
-    for (let y of [-0.05, -0.12, -0.27])
-      part(pole, gold, 0, y, 0, 0.117, 0.036, 0.117, el);
-    cloth(el, 0x30eae0, 0.075, -0.194, 0.069, 0.041, 0.12, 0.044);
-  }
-  cloth(body, leather, 0.207 * s, -0.026, 0.058, 0.14, 0.167, 0.19);
-}
-oval(body, red, 0, 0.591, 0, 0.211, 0.082, 0.187);
-let scarf = group(body, -0.09, 0.58, 0.15);
-cloth(scarf, red, -0.235, -0.085, 0.05, 0.55, 0.124, 0.059, 0.38);
-
-// Leather seams, cuff fasteners and the punched brass railway badge.
-for (let i = 0; i < 10; i++) {
-  const a = (i * pi) / 5;
-  cloth(
-    body,
-    gold,
-    -0.065 + 0.062 * Math.cos(a),
-    0.38 + 0.062 * Math.sin(a),
-    0.153,
-    0.021,
-    0.015,
-    0.012,
-    a,
-  );
-}
-for (let side of [-1, 1]) {
-  cloth(
-    body,
-    gold,
-    -0.065 + side * 0.021,
-    0.366,
-    0.157,
-    0.008,
-    0.084,
-    0.01,
-    side * 0.31,
-  );
-  cloth(
-    body,
-    leather,
-    side * 0.18,
-    0.49,
-    0.08,
-    0.055,
-    0.16,
-    0.078,
-    -side * 0.41,
-  );
-  cloth(body, leather, side * 0.18, 0.024, 0.132, 0.038, 0.139, 0.03);
-  cloth(body, gold, side * 0.181, 0.043, 0.149, 0.017, 0.017, 0.008);
-  cloth(
-    body,
-    olive,
-    side * 0.109,
-    -0.102,
-    0.02,
-    0.213,
-    0.25,
-    0.261,
-    side * 0.12,
-  );
-  for (let y of [-0.28, -0.33])
-    cloth(legs[side === 1 ? 1 : 0][1], 0x815237, 0, y, 0, 0.19, 0.029, 0.223);
-}
-for (let i = 0; i < 8; i++)
-  cloth(
-    body,
-    0xf0bc75,
-    -0.078 + i * 0.024,
-    0.096 + i * 0.05,
-    0.165,
-    0.007,
-    0.015,
-    0.006,
-    -0.44,
-  );
-for (let i = 0; i < 6; i++)
-  oval(
-    body,
-    0x392519,
-    -0.077 + i * 0.028,
-    0.766,
-    0.221,
-    0.022,
-    0.047,
-    0.018,
-    i * 0.38,
-  );
-cloth(body, gold, 0, 0.774, 0.237, 0.202, 0.013, 0.013, 0.22);
-cloth(scarf, 0x722228, -0.22, -0.13, 0.018, 0.46, 0.083, 0.04, 0.63);
 const { room, hatch } = sleepingCar();
 const inside = new T.Scene();
 inside.background = new T.Color(0x15101a);
@@ -485,7 +347,6 @@ let walking = false,
   dist = 2.57,
   step = 0,
   fly = 0,
-  phase = 0,
   started = false,
   choice = "",
   keys = {},
@@ -811,7 +672,7 @@ function frame(t) {
     );
     if (fly === 1) {
       step = 1;
-      arms[1].rotation.z = 0.155;
+
       fly = 0;
       reset();
     }
@@ -827,21 +688,13 @@ function frame(t) {
       indoor ? -0.14 : step ? 2.35 : 10.55,
       indoor ? 1.96 : step ? 4.89 : 15.6,
     );
-    mira.rotation.y = a;
-    phase += dt * 11 * speed;
+    mira.rotation.y +=
+      Math.atan2(Math.sin(a - mira.rotation.y), Math.cos(a - mira.rotation.y)) *
+      (1 - Math.exp(-18 * dt));
   } else speed = 0;
-  for (let i = 0; i < 2; i++) {
-    let swing = Math.sin(phase + i * pi) * speed;
-    legs[i][0].rotation.x = fly ? 0.56 * i : swing * 0.59;
-    legs[i][1].rotation.x =
-      -Math.max(0, -Math.cos(phase + i * pi)) * speed * 0.72;
-    arms[i].rotation.x = fly && i ? 1.78 : -swing * 0.47;
-  }
-  scarf.rotation.y = 0.3 + 0.19 * Math.sin(t * 0.005);
-  body.position.y =
-    0.94 + Math.sin(t * 0.003) * 0.006 + speed * 0.027 * Math.sin(phase * 2);
+  pose(t * 0.001, dt, speed, fly, !step);
   cable.visible = !step;
-  let hand = arms[1].localToWorld(new V(0, -0.58, -0.12));
+  const hand = hook.getWorldPosition(new V());
   cable.position.lerpVectors(hand, anchor, 0.5);
   cable.scale.y = hand.distanceTo(anchor);
   cable.quaternion.setFromUnitVectors(
@@ -866,7 +719,7 @@ function frame(t) {
     near = Math.abs(diff) < 1.65;
   task.textContent =
     goals[step] +
-    (near
+    (near || !step
       ? ""
       : (diff < 0 ? " · West " : " · East ") +
         Math.ceil(Math.abs(diff)) +
@@ -998,7 +851,8 @@ new GLTFLoader().parse(
     scene.add(g.scene);
     locomotive(scene);
     scene.traverse((o) => {
-      if (o.material?.isMeshStandardMaterial) weather(o.material);
+      if (o.material?.isMeshStandardMaterial && !o.material.userData.tailored)
+        weather(o.material);
     });
     $("start").disabled = false;
     $("start").textContent = "Begin  •  Last Departure";
@@ -1007,7 +861,7 @@ new GLTFLoader().parse(
       started = true;
       hud.hidden = false;
       mira.rotation.y = 1.14;
-      arms[1].rotation.z = 0.57;
+
       requestAnimationFrame(frame);
     };
   },
