@@ -1,10 +1,24 @@
-import { chapters, difficulties, layout, bridges } from "./content.mjs";
+import {
+  chapters,
+  difficulties,
+  layout,
+  bridges,
+  shoreRadius,
+} from "./content.mjs";
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function terrain(ch, x, z) {
   const { islands } = layoutCache[ch];
-  for (const p of islands)
-    if (Math.hypot(x - p.x, z - p.z) < p.r - 0.25) return 0;
+  for (let i = 0; i < islands.length; i++) {
+    const p = islands[i],
+      dx = x - p.x,
+      dz = z - p.z;
+    if (
+      Math.hypot(dx, dz) <
+      shoreRadius(p.r, ch * 17 + i, Math.atan2(dx, dz)) - 0.25
+    )
+      return 0;
+  }
   for (let i = 0; i < bridges.length; i++) {
     const [ai, bi] = bridges[i],
       a = islands[ai],

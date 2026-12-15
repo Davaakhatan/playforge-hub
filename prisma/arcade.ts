@@ -44,10 +44,15 @@ export async function syncArcade(db: PrismaClient) {
       }
       for (const item of studio) {
         const { tags, ...game } = item;
-        if (game.slug === "emberbound")
+        if (["emberbound", "tidebreak"].includes(game.slug))
           await tx.game.updateMany({
-            where: { slug: "emberbound", size: "big" },
-            data: { size: "mini" },
+            where: { slug: game.slug },
+            data: { size: game.slug === "tidebreak" ? "medium" : "mini" },
+          });
+        if (game.slug === "tidebreak")
+          await tx.game.updateMany({
+            where: { slug: "tidebreak", thumbnail: "/tidebreak/cover.webp" },
+            data: { thumbnail: "/tidebreak/cover-v2.webp" },
           });
         await tx.game.upsert({
           where: { slug: game.slug },
@@ -58,7 +63,7 @@ export async function syncArcade(db: PrismaClient) {
             platforms: '["web"]',
             developer: "PlayForge",
             type: "web-embed",
-            size: game.slug === "tidebreak" ? "big" : "mini",
+            size: game.slug === "tidebreak" ? "medium" : "mini",
             version: "2.2",
           },
         });

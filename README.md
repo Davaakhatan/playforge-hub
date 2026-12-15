@@ -1,5 +1,7 @@
 # PlayForge 2.2 — Tidebreak
 
+Tidebreak is a **Medium** game and Emberbound is **Mini**. The visual refinement and the complete [Iron Caravan proposal](docs/IRON_CARAVAN_PROPOSAL.md) are included in this update.
+
 The new Three.js adventure and release validation are documented in [docs/TIDEBREAK.md](docs/TIDEBREAK.md). Run `npm run games` to package it, or `node scripts/export-tidebreak.mjs` for the standalone playable file.
 
 # PlayForge 2.1

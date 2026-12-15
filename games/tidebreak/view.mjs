@@ -1,3 +1,5 @@
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { surface, island, tree, rounded } from "./sculpt.mjs";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chapters, bridges } from "./content.mjs";
@@ -30,11 +32,38 @@ export class View {
     });
     this.renderer.outputColorSpace = T.SRGBColorSpace;
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.03;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     this.camera = new T.PerspectiveCamera(52, 1, 0.1, 700);
     this.scene = new T.Scene();
+    const pmrem = new T.PMREMGenerator(this.renderer),
+      room = new RoomEnvironment();
+    this.environment = pmrem.fromScene(room, 0.06);
+    this.scene.environment = this.environment.texture;
+    this.scene.environmentIntensity = 0.35;
+    room.dispose();
+    pmrem.dispose();
+    const pixels = new Uint8Array(64 * 64 * 4);
+    for (let y = 0; y < 64; y++)
+      for (let x = 0; x < 64; x++) {
+        const i = (y * 64 + x) * 4,
+          d = Math.hypot((x - 31.5) / 31.5, (y - 31.5) / 31.5);
+        pixels[i] = 15;
+        pixels[i + 1] = 22;
+        pixels[i + 2] = 24;
+        pixels[i + 3] = Math.max(0, 1 - d) ** 2 * 150;
+      }
+    const contactTexture = new T.DataTexture(pixels, 64, 64);
+    contactTexture.needsUpdate = true;
+    contactTexture.magFilter = T.LinearFilter;
+    this.contactMaterial = new T.MeshBasicMaterial({
+      map: contactTexture,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.contactGeometry = new T.PlaneGeometry(1, 1);
+
     this.yaw = 0;
     this.pitch = 0.48;
     this.zoom = 13;
@@ -46,8 +75,8 @@ export class View {
     this.eye = new T.Vector3();
     this.effects = [];
     this.toDispose = [];
-    this.scene.add(new T.HemisphereLight(0xc5e2ff, 0x485950, 2.4));
-    this.sun = new T.DirectionalLight(0xffdab0, 3.2);
+    this.scene.add(new T.HemisphereLight(0xc5e2ff, 0x485950, 1.15));
+    this.sun = new T.DirectionalLight(0xffdab0, 2.5);
     this.sun.position.set(-28, 55, 22);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -62,7 +91,7 @@ export class View {
       far: 180,
     });
     this.scene.add(this.sun, this.sun.target);
-    this.rim = new T.DirectionalLight(0x77d9ee, 1.2);
+    this.rim = new T.DirectionalLight(0x9bb8d1, 0.8);
     this.rim.position.set(30, 10, -40);
     this.scene.add(this.rim);
     this.buildSky();
@@ -125,6 +154,7 @@ export class View {
   load(sim) {
     if (this.world) {
       this.world.traverse((o) => {
+        if (o.userData.ownedGeometry) o.geometry.dispose();
         if (o.userData.disposable) {
           o.geometry.dispose();
           o.material.dispose();
@@ -153,15 +183,23 @@ export class View {
     this.water.material.uniforms.light.value
       .set(c.color)
       .lerp(new T.Color(0xd4e9c8), 0.5);
-    const land = mat("land" + sim.ch, c.color),
-      cliff = mat("cliff" + sim.ch, new T.Color(c.color).multiplyScalar(0.52)),
-      leaf = mat(
+    const land = surface(
+        "grass" + sim.ch,
+        new T.Color(c.color).lerp(new T.Color(0x8c9670), 0.5),
+      ),
+      cliff = surface(
+        "eroded limestone" + sim.ch,
+        new T.Color(0x9c9481).lerp(new T.Color(c.color), 0.15),
+      ),
+      leaf = surface(
         "leaf" + sim.ch,
-        sim.ch === 2 ? 0xc49c50 : sim.ch === 3 ? 0x8a6154 : c.color,
+        sim.ch === 2 ? 0xa89755 : sim.ch === 3 ? 0x786859 : 0x5e8066,
       ),
       flowers = mat("flower" + sim.ch, c.accent),
       statics = new T.Group();
     this.world.add(statics);
+    leaf.vertexColors = true;
+    cliff.vertexColors = true;
     let seed = 87 + sim.ch;
     const rnd = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -172,37 +210,38 @@ export class View {
         g = new T.Group();
       g.position.set(p.x, 0, p.z);
       statics.add(g);
-      cyl(g, 0, -2.7, 0, p.r * 0.72, 5.5, cliff, p.r, 13);
-      cyl(g, 0, -0.18, 0, p.r, 0.36, land, p.r, 40);
-      cyl(g, 0, -0.44, 0, p.r * 1.01, 0.3, stone, p.r * 1.01, 24);
-      for (let k = 0; k < 22; k++) {
-        const a = (k / 22) * Math.PI * 2;
-        const boulder = orb(
+      island(g, p.r, sim.ch * 17 + j, land, cliff);
+      // Uneven flagstone paving, mortar joints and weathered edging.
+      for (let x = -3; x <= 3; x++)
+        for (let z = -3; z <= 3; z++) {
+          if (x * x + z * z > 11) continue;
+          const tile = rounded(
+            g,
+            x * 1.12,
+            0.025,
+            z * 1.12,
+            1.06,
+            0.09,
+            1.06,
+            stone,
+            0.04,
+          );
+          tile.rotation.y = (rnd() - 0.5) * 0.055;
+        }
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * Math.PI * 2,
+          r = p.r * (0.96 + rnd() * 0.06);
+        const rock = orb(
           g,
-          Math.sin(a) * (p.r - 0.8),
-          -1.9,
-          Math.cos(a) * (p.r - 0.8),
-          1.5 + rnd(),
+          Math.sin(a) * r,
+          -0.55 - rnd(),
+          Math.cos(a) * r,
+          0.6 + rnd() * 0.9,
           cliff,
-          0,
+          1,
         );
-        boulder.scale.y = 1.7;
-      }
-      cyl(g, 0, 0.04, 0, j === 0 ? 5 : 3.2, 0.08, stone, undefined, 24);
-      const tiles = ring(g, 0, 0.09, 0, j === 0 ? 4.2 : 2.8, 0.045, gold);
-      tiles.rotation.x = Math.PI / 2;
-      for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * Math.PI * 2;
-        box(
-          g,
-          Math.sin(a) * (p.r - 1),
-          -0.11,
-          Math.cos(a) * (p.r - 1),
-          0.5,
-          0.45,
-          0.7,
-          dark,
-        ).rotation.y = a;
+        rock.scale.y *= 0.7;
+        rock.rotation.y = a;
       }
       for (let k = 0; k < 27; k++) {
         const a = rnd() * Math.PI * 2,
@@ -212,21 +251,10 @@ export class View {
         // Keep bridge mouths and landmarks open.
         if (Math.abs(x) < 3 || Math.abs(z) < 2) continue;
         if (k % 2 === 0) {
-          const h = 3 + rnd() * 3;
-          const trunk = cyl(g, x, h / 2, z, 0.18, h, dark, 0.1, 6);
-          trunk.rotation.z = (rnd() - 0.5) * 0.25;
-          for (let t = 0; t < 4; t++) {
-            const crown = orb(
-              g,
-              x + (rnd() - 0.5) * 2,
-              h - 0.3 + t * 0.55,
-              z + (rnd() - 0.5) * 2,
-              1.05 + rnd() * 0.8,
-              leaf,
-              1,
-            );
-            crown.scale.y *= 0.8;
-          }
+          const h = 3.7 + rnd() * 1.8;
+          tree(g, x, z, h, k + j * 31, leaf);
+          const shade = this.contact(4.8);
+          shade.position.set(p.x + x + 0.5, 0.035, p.z + z + 0.5);
         } else {
           const rock = orb(g, x, 0.25, z, 0.3 + rnd() * 0.5, cliff, 0);
           rock.scale.y = 0.65;
@@ -349,6 +377,8 @@ export class View {
         cyl(statics, x + (j - 1) * 3, 4 + h, z, 1.2, 3, gold, 0, 6);
       }
     }
+    for (const child of statics.children.slice())
+      if (child.isGroup) this.merge(child);
     this.merge(statics);
     for (const o of sim.objects) {
       let g;
@@ -376,10 +406,11 @@ export class View {
       this.objects.set(o.id, g);
     }
     for (const e of sim.enemies) {
-      const g = hero(true, e.type === "boss" || e.type === "warden");
+      const g = hero(true, e.type === "boss" || e.type === "warden", e.type);
       if (e.type === "warden") g.scale.setScalar(1.6);
       this.world.add(g);
       this.enemies.set(e.id, g);
+      g.userData.contact = this.contact(e.type === "boss" ? 3 : 1.3);
       const warn = new T.Mesh(
         new T.RingGeometry(0.82, 1, 48),
         new T.MeshBasicMaterial({
@@ -422,6 +453,7 @@ export class View {
       lensRing.rotation.set(i * 0.7, i * 0.8, 0);
     }
     this.iona = hero();
+    this.heroContact = this.contact(1.3);
     this.world.add(this.iona);
     this.drone = kest();
     this.world.add(this.drone);
@@ -445,6 +477,13 @@ export class View {
     this.camera.position.set(18, 12, 36);
     this.yaw = 0;
   }
+  contact(size) {
+    const m = new T.Mesh(this.contactGeometry, this.contactMaterial);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.set(size * 1.3, size, 1);
+    this.world.add(m);
+    return m;
+  }
   merge(group) {
     group.updateMatrixWorld(true);
     const bins = new Map();
@@ -456,10 +495,27 @@ export class View {
         const geo = (
           o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()
         ).applyMatrix4(o.matrixWorld);
+        if (!geo.attributes.uv)
+          geo.setAttribute(
+            "uv",
+            new T.Float32BufferAttribute(
+              new Float32Array(geo.attributes.position.count * 2),
+              2,
+            ),
+          );
+        if (!geo.attributes.color)
+          geo.setAttribute(
+            "color",
+            new T.Float32BufferAttribute(
+              new Float32Array(geo.attributes.position.count * 3).fill(1),
+              3,
+            ),
+          );
         bins.get(key).geometry.push(geo);
+        if (o.userData.transient) o.geometry.dispose();
       }
     });
-    this.world.remove(group);
+    group.parent?.remove(group);
     for (const { material, geometry } of bins.values()) {
       const combined = mergeGeometries(geometry, false);
       for (const g of geometry) g.dispose();
@@ -522,6 +578,8 @@ export class View {
     this.sun.target.updateMatrixWorld();
     this.iona.position.set(p.x, p.y + 0.05, p.z);
     this.iona.rotation.y = p.angle;
+    this.heroContact.position.set(p.x, 0.095, p.z);
+    this.heroContact.visible = p.y < 4;
     const attack =
       sim.time - sim.lastAttack < 0.32
         ? 1 - (sim.time - sim.lastAttack) / 0.32
@@ -545,6 +603,8 @@ export class View {
       g.visible = !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 32;
       g.position.set(e.x, 0, e.z);
       g.rotation.y = e.angle;
+      g.userData.contact.position.set(e.x, 0.095, e.z);
+      g.userData.contact.visible = g.visible;
       const w = g.userData.warning;
       w.visible = g.visible && e.mode === "wind";
       w.position.x = e.x;
