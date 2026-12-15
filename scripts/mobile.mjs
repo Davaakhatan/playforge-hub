@@ -11,7 +11,7 @@ const cap = (...args) =>
 if (!fs.existsSync("android")) cap("add", "android");
 if (!fs.existsSync("ios")) cap("add", "ios", "--packagemanager", "SPM");
 fs.cpSync("mobile", dest, { recursive: true });
-for (const folder of ["arcade", "studio", "covers", "ember", "tidebreak"])
+for (const folder of ["arcade", "studio", "covers", "ember", "tidebreak", "iron-caravan"])
   fs.cpSync("public/" + folder, dest + "/" + folder, { recursive: true });
 const catalog = ["studio", "games"].flatMap((file) =>
   JSON.parse(fs.readFileSync("catalog/" + file + ".json", "utf8")),

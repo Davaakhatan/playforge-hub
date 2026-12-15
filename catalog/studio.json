@@ -1,5 +1,15 @@
 [
   {
+    "slug": "iron-caravan",
+    "title": "Iron Caravan",
+    "tags": ["adventure", "3d", "story", "puzzle"],
+    "shortDescription": "Twenty-three passengers. Twenty-four tickets. Find the stowaway aboard the Wayfarer.",
+    "longDescription": "A playable 3D prologue. Grapple aboard, decide who gets the last pressure charge and trace a missing passenger through a railway switchboard. Use WASD or arrows, drag to look and press E to interact. Touch controls and automatic walking are available.",
+    "featured": true,
+    "thumbnail": "/iron-caravan/cover.webp",
+    "url": "/iron-caravan/index.html"
+  },
+  {
     "slug": "tidebreak",
     "title": "Tidebreak",
     "tags": [
