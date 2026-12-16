@@ -38,6 +38,7 @@ export function atmosphere(scene, inside, mira) {
     warm.push({ sprite, strength });
   }
   for (let x = -36; x <= 0; x += 8) halo(x, 3.72, 2.09, 1.42, 0.36);
+  halo(-7.1, 3.44, 1.18, 1.6, 0.61);
   halo(4.59, 2.75, 0.05, 2.7, 0.71);
   for (const s of [-1, 1]) halo(4.13, 1.64, 1.18 * s, 1.34, 0.64);
   const shade = new T.Mesh(
@@ -59,7 +60,7 @@ export function atmosphere(scene, inside, mira) {
   for (let i = 0; i < 5; i++) {
     const x = -8 - 8 * i;
     for (let j = -3; j <= 3; j++) {
-      if (i === 1 && j === 0) continue;
+      if ((i === 0 && Math.abs(j) < 2) || (i === 1 && j === 0)) continue;
       const panel = new T.BoxGeometry(0.81, 1.19, 0.025).translate(
         x + j,
         3.34,
