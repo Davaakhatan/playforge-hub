@@ -100,7 +100,15 @@ export function portrait() {
       0.004 * bump(0, 0.022, 0.026, 0.014);
     p.setXYZ(i, x, y, z + d * Math.cos(angle) - relief * front);
     const warm = bump(0.058, 0.087, 0.026, 0.024) * front;
-    colors.push(1, 0.99 - 0.19 * warm, 0.97 - 0.11 * warm);
+    const fleck =
+      Math.sin(i * i * 11.32) > 0.84 && y > 0.079 && y < 0.114 && u < 0.079
+        ? 0.095 * front
+        : 0;
+    colors.push(
+      1 - fleck,
+      0.99 - 0.19 * warm - fleck,
+      0.97 - 0.11 * warm - fleck,
+    );
   }
   g.computeVertexNormals();
   g.userData.tint = colors;

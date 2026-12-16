@@ -1,3 +1,6 @@
+import { inspection } from "./inspection.mjs";
+import { prologue } from "./prologue.mjs";
+import { soundscape } from "./sound.mjs";
 import { carriages } from "./carriages.mjs";
 import { atmosphere } from "./atmosphere.mjs";
 import { finish } from "./finish.mjs";
@@ -310,8 +313,20 @@ function knock(pattern = "") {
       : "Three short, then two long.  " +
           (pattern.replaceAll(".", "●").replaceAll("-", "━") || "○ ○ ○ ○ ○"),
     [
-      ["Short", () => knock(base + ".")],
-      ["Long", () => knock(base + "-")],
+      [
+        "Short",
+        () => {
+          audio.cue("short");
+          knock(base + ".");
+        },
+      ],
+      [
+        "Long",
+        () => {
+          audio.cue("long");
+          knock(base + "-");
+        },
+      ],
       ["Clear", () => knock()],
       ["Step away", () => {}],
     ],
@@ -322,6 +337,15 @@ const task = $("task"),
   dialog = $("dialog"),
   hud = $("hud"),
   opening = $("opening");
+const audio = soundscape($("sound"));
+
+dialog.addEventListener(
+  "click",
+  (e) => {
+    if (e.target.closest("#tiles button")) audio.cue("relay");
+  },
+  true,
+);
 let walking = false,
   yaw = 0.91,
   pitch = 0.19,
@@ -384,6 +408,33 @@ const marker = new T.Mesh(
   new T.MeshBasicMaterial({ color: 0xffdd73 }),
 );
 scene.add(marker);
+const bell = new T.Group();
+bell.position.set(-7.62, 3.83, 1.72);
+const bronze = new T.MeshStandardMaterial({
+  color: 0xe2a34a,
+  side: T.DoubleSide,
+});
+const bellBody = new T.Mesh(
+  new T.LatheGeometry(
+    [
+      [0.175, -0.31],
+      [0.182, -0.29],
+      [0.157, -0.274],
+      [0.123, -0.21],
+      [0.103, -0.096],
+      [0.08, -0.064],
+      [0.028, -0.053],
+      [0.023, 0],
+    ].map(([x, y]) => new T.Vector2(x, y)),
+    32,
+  ),
+  bronze,
+);
+const clapper = new T.Mesh(new T.SphereGeometry(0.046, 16, 10), bronze);
+clapper.position.y = -0.307;
+bell.add(bellBody, clapper);
+scene.add(bell);
+const intro = prologue(cam, $("intro"), hud, marker, audio, bell);
 const cable = new T.Mesh(
   new T.CylinderGeometry(0.018, 0.018, 1),
   new T.MeshStandardMaterial({ color: metal }),
@@ -397,6 +448,7 @@ const water = new T.Mesh(
 water.visible = false;
 scene.add(water);
 function decide(med) {
+  audio.cue("valve");
   choice = med ? "ward" : "seeds";
   water.visible = true;
   water.position.set(med ? -16 : -24, 2.2, 2);
@@ -410,7 +462,7 @@ function decide(med) {
   );
 }
 function interact() {
-  if (!started || fly || !dialog.hidden) return;
+  if (intro.active || !started || fly || !dialog.hidden) return;
   if (step && Math.abs(p.x - stops[step]) > 1.65) {
     reset();
     walking = !walking;
@@ -420,6 +472,7 @@ function interact() {
   switch (step) {
     case 0:
       launch.copy(p);
+      audio.cue("grapple");
       fly = 0.001;
       break;
     case 1:
@@ -503,6 +556,7 @@ function interact() {
           hud.hidden = false;
         },
         (result) => {
+          audio.cue("bell");
           route = result;
           step = 7;
           yaw = -1.32;
@@ -580,6 +634,15 @@ function logbook() {
 
 action.onclick = interact;
 onkeydown = (e) => {
+  if (!started) return;
+  if (intro.active) {
+    if (e.code === "Escape") intro.stop();
+    return;
+  }
+  if (e.code === "KeyM" && !e.repeat) {
+    $("sound").click();
+    return;
+  }
   if (!dialog.hidden) return;
   keys[e.code] = true;
   if (!e.repeat && e.code === "KeyE") interact();
@@ -616,7 +679,7 @@ pad.onlostpointercapture = () => {
 const canvas = renderer.domElement;
 canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove = (e) => {
-  if (canvas.hasPointerCapture(e.pointerId)) {
+  if (!intro.active && canvas.hasPointerCapture(e.pointerId)) {
     yaw -= e.movementX * 0.006;
     pitch = T.MathUtils.clamp(pitch + e.movementY * 0.005, -0.06, 0.85);
   }
@@ -669,6 +732,7 @@ function frame(t) {
       launch.z + (3.6 - launch.z) * f,
     );
     if (fly === 1) {
+      audio.cue("land");
       step = 1;
 
       fly = 0;
@@ -770,6 +834,8 @@ function frame(t) {
     sun.target.position.x = Math.min(-10, p.x + 4);
     sun.position.x = sun.target.position.x - 27;
   }
+  intro.frame(dt);
+  audio.update(dt, p.x, speed, indoor, fly);
   updateValley(cam, step >= 6, dt);
   lighting(dt, indoor, step, fly);
   renderer.render(indoor ? inside : scene, cam);
@@ -812,7 +878,24 @@ new GLTFLoader().parse(
     }
     $("start").disabled = false;
     $("start").textContent = "Begin  •  Last Departure";
+    inspection({
+      renderer,
+      root: mira,
+      pose,
+      open: $("inspect"),
+      menu: opening,
+      overlay: $("studio"),
+    });
+    $("inspect").disabled = false;
+    $("watch").disabled = false;
+    $("watch").onclick = () => {
+      $("start").click();
+      intro.play();
+    };
     $("start").onclick = () => {
+      if (started) return;
+      $("sound").hidden = false;
+      audio.start();
       opening.hidden = true;
       started = true;
       hud.hidden = false;

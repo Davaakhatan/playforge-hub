@@ -130,6 +130,84 @@ export function locomotive(scene) {
       z = 0.35 * Math.sin(a);
     tube(iron, 0.019, [x, 3.97, z], [x, 4.35, z]);
   }
+  // Recessed brass boiler badge with a cog and foreshortened tracks.
+  for (const side of [-1, 1]) {
+    const z = side * 1.166;
+    const arc = [];
+    for (let j = 0; j <= 14; j++) {
+      const a = (j * Math.PI) / 14;
+      const x = 1.35 + 0.256 * Math.cos(a),
+        y = 3.01 + 0.214 * Math.sin(a);
+      arc.push([x, y, z]);
+      if (j % 2 === 0) panel(brass, x, y, z, 0.046, 0.066, 0.026);
+    }
+    tube(brass, 0.017, ...arc);
+    for (const sign of [-1, 1])
+      tube(
+        brass,
+        0.009,
+        [1.35 + 0.036 * sign, 3.17, z],
+        [1.35 + 0.113 * sign, 3.006, z],
+      );
+    for (let i = 0; i < 3; i++)
+      panel(brass, 1.35, 3.03 + 0.045 * i, z, 0.19 - i * 0.033, 0.012, 0.02);
+    // Copper bypass, wheel handle and a perforated catwalk.
+    for (const y of [1.73, 1.97]) {
+      tube(
+        copper,
+        0.041,
+        [-0.68, y, 1.47 * side],
+        [0.11, y, 1.47 * side],
+        [0.27, y + 0.08, 1.47 * side],
+        [1.72, y + 0.08, 1.47 * side],
+      );
+      for (let x of [-0.34, 0.42, 1.33])
+        collar(brass, x, 0.049, 0.014, y + (x > 0 ? 0.08 : 0), 1.47 * side);
+    }
+    tube(iron, 0.043, [0.53, 2.05, 1.44 * side], [0.53, 2.05, 1.67 * side]);
+    add(
+      new T.TorusGeometry(0.176, 0.022, 8, 28).translate(
+        0.53,
+        2.05,
+        1.68 * side,
+      ),
+      copper,
+    );
+    for (let j = 0; j < 3; j++)
+      add(
+        new T.BoxGeometry(0.34, 0.023, 0.023)
+          .rotateZ((j * Math.PI) / 3)
+          .translate(0.53, 2.05, 1.68 * side),
+        brass,
+      );
+    bolt(brass, 0.53, 2.05, 1.68 * side, 0.052);
+    for (let i = 0; i < 58; i++)
+      panel(iron, -1.82 + i * 0.092, 1.531, 1.48 * side, 0.039, 0.024, 0.204);
+    // Guard rails wrap around the lower signal lanterns.
+    tube(
+      iron,
+      0.035,
+      [3.52, 1.55, 1.42 * side],
+      [3.8, 2.04, 1.42 * side],
+      [4.46, 2.04, 1.42 * side],
+      [4.56, 1.52, 1.42 * side],
+    );
+    for (const x of [3.88, 4.32])
+      tube(brass, 0.018, [x, 1.53, 1.42 * side], [x, 2.03, 1.42 * side]);
+  }
+  // Flanged sheave at the real cable endpoint.
+  for (const z of [1.77, 1.91])
+    add(new T.TorusGeometry(0.23, 0.035, 8, 32).translate(-6, 4.5, z), brass);
+  for (let i = 0; i < 4; i++)
+    add(
+      new T.BoxGeometry(0.46, 0.037, 0.13)
+        .rotateZ((i * Math.PI) / 4)
+        .translate(-6, 4.5, 1.84),
+      iron,
+    );
+  bolt(brass, -6, 4.5, 1.96, 0.077);
+  for (const dx of [-0.17, 0.17])
+    tube(iron, 0.04, [-6 + dx, 4.12, 1.67], [-6, 4.5, 1.7]);
   for (const [c, parts] of groups) {
     const material = new T.MeshStandardMaterial({
       color: c,

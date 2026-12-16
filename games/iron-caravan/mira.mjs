@@ -5,13 +5,13 @@ const V = T.Vector3,
   tau = Math.PI * 2;
 const brass = 0xd49950,
   steel = 0x303038,
-  coat = 0x625d41,
+  coat = 0x6a5e42,
   trim = 0x93835b,
   saddle = 0x653721,
   hide = 0x3a201a,
   skin = 0xc3825a,
   hair = 0x241716,
-  rust = 0x932d23,
+  rust = 0x78362c,
   canvas = 0x403c40;
 function joint(parent, x, y, z) {
   const g = new T.Bone();
@@ -39,7 +39,7 @@ export function createMira(scene) {
       for (let i = 0; i < rgb.length; i++)
         rgb[i] *= tintMap[3 * index.getX(Math.floor(i / 3)) + (i % 3)];
     g.setAttribute("color", new T.BufferAttribute(rgb, 3));
-    const family = [coat, canvas, trim, rust, 0x70221e, 0xab4130].includes(
+    const family = [coat, canvas, trim, rust, 0x70221e, 0x874130].includes(
       color,
     )
       ? 3
@@ -87,7 +87,7 @@ export function createMira(scene) {
       c,
       new T.TubeGeometry(
         path,
-        points.length === 2 ? 1 : points.length * 2,
+        points.length === 2 ? 1 : points.length * (p === head ? 4 : 2),
         r,
         6,
         false,
@@ -195,6 +195,57 @@ export function createMira(scene) {
       [s * 0.021, 0.31, -0.171],
     );
   }
+  // Double belt and the small open-ended spanner hanging behind the right hip.
+  loft(torso, hide, [
+    [-0.042, 0.226, 0.18],
+    [0.015, 0.209, 0.168],
+  ]);
+  box(torso, brass, 0, -0.014, -0.177, 0.092, 0.057, 0.012);
+  box(torso, saddle, 0, -0.014, -0.186, 0.071, 0.039, 0.009);
+  for (let n = 0; n < 22; n++) {
+    const a = (n * tau) / 22;
+    oval(
+      torso,
+      brass,
+      0.224 * Math.sin(a),
+      -0.013,
+      0.177 * Math.cos(a),
+      0.005,
+      0.005,
+      0.005,
+    );
+  }
+  const wrench = joint(torso, 0.094, 0.01, 0.177);
+  const nickel = 0x9c9385;
+  box(wrench, nickel, 0, -0.083, 0, 0.021, 0.155, 0.012);
+  box(wrench, steel, 0, -0.083, 0.006, 0.008, 0.111, 0.002);
+  for (let s of [-1, 1]) {
+    const y = s === 1 ? -0.008 : -0.16;
+    line(
+      wrench,
+      nickel,
+      0.007,
+      [-0.019, y + s * 0.018, 0],
+      [-0.018, y, 0],
+      [0, y - s * 0.012, 0],
+      [0.018, y, 0],
+      [0.019, y + s * 0.018, 0],
+    );
+    // Chest pockets and turned flaps follow the plane of the jacket.
+    const pocket = joint(torso, s * 0.105, 0.338, -0.141);
+    pocket.rotation.y = -s * 0.47;
+    box(pocket, coat, 0, 0, 0, 0.086, 0.1, 0.018);
+    box(pocket, trim, 0, 0.039, -0.011, 0.09, 0.03, 0.008);
+    oval(pocket, brass, 0, 0.035, -0.017, 0.006, 0.006, 0.004);
+    for (const edge of [-1, 1])
+      line(
+        pocket,
+        trim,
+        0.0014,
+        [edge * 0.039, 0.018, -0.01],
+        [edge * 0.039, -0.046, -0.01],
+      );
+  }
   // Diagonal harness contoured to the coat with stitched edges, buckles and a hanging flask.
   for (const side of [1, -1]) {
     for (let i = -4; i <= 4; i++) {
@@ -234,6 +285,16 @@ export function createMira(scene) {
       [y, 0.051, 0.051],
       [y + 0.015, 0.051, 0.051],
     ]);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * tau) / 6;
+    line(
+      flask,
+      saddle,
+      0.003,
+      [0.05 * Math.sin(a), -0.14, 0.05 * Math.cos(a)],
+      [0.05 * Math.sin(a), -0.035, 0.05 * Math.cos(a)],
+    );
+  }
   // A sun rising over two rails, the Wayfarer insignia.
   for (let i = 0; i < 11; i++) {
     const a = (Math.PI * i) / 10;
@@ -309,7 +370,7 @@ export function createMira(scene) {
     line(
       head,
       0x41241b,
-      0.004,
+      0.0034,
       [s * 0.021, 0.14, -0.103],
       [s * 0.048, 0.147, -0.093],
       [s * 0.071, 0.14, -0.074],
@@ -366,17 +427,61 @@ export function createMira(scene) {
         [s * (0.089 + j * 0.007), 0.023, -0.021],
       );
   }
+  // Loose curls at the nape and temples break the silhouette of the tied hair.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 6; i++) {
+      const h = 0.015 + 0.015 * Math.sin(3.6 * i + s);
+      line(
+        head,
+        shades[i % 5],
+        0.0008 + i * 0.00015,
+        [s * 0.057, 0.257, 0.014],
+        [s * (0.106 + h * 0.29), 0.211, -0.052 + h],
+        [s * (0.098 + 0.013 * Math.cos(i)), 0.147, -0.077 + h],
+        [s * (0.103 + 0.013 * Math.sin(i)), 0.108, -0.048 + h],
+        [s * (0.107 - 0.002 * i), 0.066 - h, -0.074 + h],
+        [s * (0.102 + 0.014 * Math.cos(i)), 0.039 - h, -0.047 + h],
+      );
+      line(
+        head,
+        shades[i % 5],
+        0.0012,
+        [-0.026, 0.135, 0.19],
+        [s * 0.072, 0.077, 0.188 + h],
+        [s * (0.073 + 0.019 * Math.cos(i)), 0.028, 0.156 + h],
+        [s * (0.05 + 0.017 * Math.sin(i)), -0.007 - h, 0.183 + h],
+        [s * 0.077, -0.014 - h, 0.196 + h],
+      );
+    }
+  // Overlapping sweeps above the ear, from the side part to the bun.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 17; i++) {
+      const f = i / 16;
+      line(
+        head,
+        shades[i % 5],
+        0.0043,
+        [s * 0.042, 0.245 + 0.035 * f, -0.075 + 0.052 * f],
+        [s * (0.109 - 0.04 * f), 0.19 + 0.078 * f, -0.039],
+        [s * (0.116 - 0.035 * f), 0.168 + 0.089 * f, 0.033],
+        [s * (0.092 - 0.034 * f), 0.135 + 0.069 * f, 0.106],
+        [s * 0.031, 0.11, 0.16],
+      );
+    }
   // Raised locks wrap around the crown and converge at the hair pin.
   for (let i = -12; i <= 12; i++) {
     const u = i / 12;
     const curve = [];
     for (let j = 0; j <= 10; j++) {
       const a = -0.26 + j * 0.348;
-      const f = u * 0.86 + 0.12 * Math.sin(a * 2 + u + 0.5);
+      const f =
+        u * 0.78 +
+        0.17 * Math.sin(a * 2 + u + 0.5) +
+        0.026 * Math.cos(i * 13 + a * 3);
       const k = Math.sqrt(1 - f * f);
       curve.push([
         f * 0.111,
-        0.222 + 0.071 * k * Math.sin(a),
+        0.222 + (0.071 + 0.004 * Math.cos(i * 4)) * k * Math.sin(a),
         -0.005 - 0.119 * k * Math.cos(a),
       ]);
     }
@@ -384,7 +489,7 @@ export function createMira(scene) {
       [u * 0.082, 0.161, 0.129 - 0.035 * u * u],
       [u * 0.043, 0.111, 0.143],
     );
-    line(head, shades[(i + 12) % 5], 0.0036, ...curve);
+    line(head, shades[(i + 12) % 5], 0.0022, ...curve);
   }
   oval(head, hair, -0.017, 0.096, 0.144, 0.081, 0.066, 0.067);
   for (let i = 0; i < 21; i++) {
@@ -440,7 +545,13 @@ export function createMira(scene) {
       [-0.303, 0.086, 0.101],
       [-0.268, 0.087, 0.102],
     ]);
-    box(hip, saddle, s * 0.082, -0.267, 0.022, 0.052, 0.14, 0.112);
+    if (s === 1) {
+      box(hip, hide, 0.086, -0.262, 0.008, 0.048, 0.214, 0.119);
+      for (const y of [-0.199, -0.296]) {
+        box(hip, saddle, 0.111, y, 0.008, 0.013, 0.03, 0.131);
+        oval(hip, brass, 0.119, y, 0.008, 0.004, 0.005, 0.005);
+      }
+    }
     loft(
       knee,
       canvas,
@@ -467,6 +578,21 @@ export function createMira(scene) {
         [y + 0.029, r, r + 0.012, 0.009],
       ]);
       box(knee, brass, s * r, y + 0.013, 0.018, 0.009, 0.023, 0.031);
+    }
+    for (let j = 0; j < 7; j++) {
+      const y = -0.37 + 0.026 * j;
+      for (let d of [-1, 1]) {
+        const z = -0.069 - (0.004 * j) / 7;
+        oval(knee, brass, d * 0.026, y, z, 0.005, 0.005, 0.004);
+        line(
+          knee,
+          saddle,
+          0.0032,
+          [d * 0.026, y, z],
+          [0, y + 0.012, z - 0.014],
+          [-d * 0.026, y + 0.026, z - 0.003],
+        );
+      }
     }
     box(foot, 0x20171a, 0, -0.079, -0.059, 0.144, 0.04, 0.267);
     oval(foot, hide, 0, -0.034, -0.064, 0.073, 0.057, 0.137);
@@ -516,13 +642,14 @@ export function createMira(scene) {
       let z = -0.035 + j * 0.023;
       line(
         hand,
-        hide,
-        0.012,
+        skin,
+        0.011,
         [0, -0.072, z],
         [0, -0.111, z],
         [-s * 0.016, -0.126 + Math.abs(j - 1) * 0.007, z],
         [-s * 0.029, -0.125, z],
       );
+      oval(hand, hide, 0, -0.088, z, 0.014, 0.021, 0.012);
       oval(hand, saddle, s * 0.027, -0.072, z, 0.011, 0.013, 0.011);
     }
     line(
@@ -592,7 +719,7 @@ export function createMira(scene) {
       r = 0.151 - j * 0.014;
     loft(
       torso,
-      [0x70221e, rust, 0xab4130][j],
+      [0x70221e, rust, 0x874130][j],
       [
         [y, r, 0.114],
         [y + 0.017, r + 0.008, 0.132],
@@ -654,6 +781,9 @@ export function createMira(scene) {
     torso.rotation.z = 0.032 * stride * Math.cos(gait);
     flask.rotation.z =
       -0.42 + 0.14 * stride * Math.sin(gait - 0.45) + 0.18 * pull;
+    wrench.rotation.z =
+      0.19 + 0.14 * stride * Math.sin(gait - 0.42) + 0.27 * pull;
+    wrench.rotation.x = -0.24 - 0.27 * pull - 0.25 * stride;
     flask.rotation.x = -0.18 * stride * (1 + Math.cos(gait)) - 0.26 * pull;
     torso.rotation.y =
       0.12 * stride * Math.sin(gait) + 0.04 * Math.sin(t * 1.42);
@@ -694,7 +824,7 @@ export function createMira(scene) {
         pos.setXYZ(
           j,
           side * ((0.199 + 0.023 * v) * Math.sin(a) + 0.012 * v),
-          0.036 - v * (0.35 - 0.108 * u + 0.015 * Math.sin(u * 4)),
+          0.036 - v * (0.415 - 0.108 * u + 0.015 * Math.sin(u * 4)),
           (0.144 + 0.028 * v) * Math.cos(a) +
             flare +
             0.014 * Math.sin(11 * u + v * 3 + t * 2) * v,
@@ -706,7 +836,10 @@ export function createMira(scene) {
     tails.forEach((g, i) => {
       const p = g.attributes.position;
       for (let k = 0; k < p.count; k++) {
-        const f = (k % 19) / 18,
+        const f =
+            ((k % 19) / 18) *
+            (1 -
+              0.076 * Math.pow((k % 19) / 18, 8) * Math.abs(Math.sin(17 * k))),
           b = Math.floor(k / 19) / 4 - 0.5;
         const wave = t * 4.8 - 7 * f + i * 0.82;
         p.setXYZ(
