@@ -15,4 +15,16 @@
 #tiles .powered{color:#85fff3;background:#183e3d;border-color:#75d4cb}
 #dialog *{touch-action:pan-y}
 @media(max-height:510px){#dialog{padding:10px}#signals h2{display:none}#signals p{margin:3px}#commands button{padding:7px}}
-</style><body><div id=hud hidden><header><strong><small>CINDER JUNCTION</small>MIRA SABLE</strong><div id=task></div></header><footer>WASD / arrows to move　 •　 Drag to look　 •　 E to interact　 •　 R to recenter</footer><div id=pad><div id=stick></div></div><button id=action></button></div><section id=dialog hidden></section><div id=opening><button id=start disabled>Preparing the Wayfarer…</button></div><script>CODE</script></body></html>
+
+#sound{position:fixed;top:max(74px,10vh);left:3vmin;font:13px system-ui;padding:10px 14px;background:#1c1411cc}
+#intro{position:fixed;inset:0;background:linear-gradient(#080404cc,transparent 16%,transparent 63%,#080404eb);text-align:center}
+#intro p{position:absolute;bottom:9%;width:100%;padding:0 8%;font-size:clamp(16px,2.2vw,24px);text-shadow:1px 2px 4px black}
+#intro button{position:absolute;right:3%;top:4%}
+#launch{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#watch{background:#211713}
+@media(max-height:510px){#sound{top:58px;padding:7px 12px}}
+#studio{position:fixed;inset:0;text-align:center;cursor:grab;touch-action:none}
+#studio div{position:absolute;bottom:2%;width:100%}
+#studio button,#launch button{padding:11px 14px;font-size:clamp(14px,2vw,18px)}
+#studio small{margin:2vh auto;color:white;text-shadow:0 1px 4px #20160f}
+</style><body><div id=hud hidden><header><strong><small>CINDER JUNCTION</small>MIRA SABLE</strong><div id=task></div></header><footer>WASD / arrows to move　 •　 Drag to look　 •　 E to interact　 •　 R to recenter</footer><div id=pad><div id=stick></div></div><button id=action></button></div><div id=intro hidden><p aria-live=polite></p><button>Skip intro</button></div><button hidden id=sound></button><section id=dialog hidden></section><section id=studio hidden><small>MIRA SABLE · DRAG TO ROTATE</small><div><button>Back</button> <button>Turn 90°</button> <button>Face</button></div></section><div id=opening><div id=launch><button id=inspect disabled>Inspect Mira</button><button id=watch disabled>Story intro</button><button id=start disabled>Preparing the Wayfarer…</button></div></div><script>CODE</script></body></html>

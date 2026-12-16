@@ -1,3 +1,4 @@
+import { skySample } from "./sky.mjs";
 import * as T from "three";
 
 // A stepped irrigation flume. Each terrace ends with a rounded lip, a vertical
@@ -60,6 +61,7 @@ export function watercourse(scene, rand, sky, dusk) {
  float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float noise(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
  return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);}
+ ${skySample}
  void main(){
  vec2 uv=world.xz-vec2(time*.44,0.);
  float r=noise(uv*vec2(5,17));
@@ -68,7 +70,7 @@ export function watercourse(scene, rand, sky, dusk) {
  vec3 v=normalize(world-cameraPosition);
  vec3 n=normalize(vec3((swirl-.5)*.42,1.,(r-.5)*.36));
  vec3 refl=reflect(v,n);
- vec3 light=texture2D(sky,vec2(atan(-refl.z,-refl.x)/3.14159265+.231,.5+.61*asin(clamp(refl.y,0.,1.)))).rgb;
+ vec3 light=valleySky(sky,vec3(refl.x,max(0.,refl.y),refl.z));
  float edge=smoothstep(.5,1.02,abs(world.z-7.68));
  vec3 base=mix(vec3(.10,.28,.27),vec3(.32,.56,.52),swirl);
  vec3 color=mix(base,light,.19+.48*pow(1.-abs(dot(n,v)),3.));

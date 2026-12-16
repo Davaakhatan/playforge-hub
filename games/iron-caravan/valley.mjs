@@ -1,3 +1,4 @@
+import { skySample } from "./sky.mjs";
 import { watercourse } from "./watercourse.mjs";
 import * as T from "three";
 import panorama from "./rust-valley.webp";
@@ -18,11 +19,12 @@ export function valley(scene, rand, box, rod) {
       vertexShader:
         "varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: `varying vec3 ray;uniform sampler2D sky;uniform float dusk;
+ ${skySample}
  void main(){
  vec3 d=normalize(ray);
- float u=atan(-d.z,-d.x)/3.14159265+.231;
+
  float v=.5+.61*asin(d.y);
- vec3 c=texture2D(sky,vec2(u,v)).rgb;
+ vec3 c=valleySky(sky,d);
  c=mix(c,vec3(.26,.24,.35),smoothstep(.83,1.,v));
  c=mix(c,vec3(.37,.19,.16),1.-smoothstep(.03,.28,v));
  gl_FragColor=vec4(mix(c,c*vec3(.53,.57,.79)+vec3(.04,.04,.09),dusk),1.);
