@@ -61,3 +61,32 @@ test("The face points outwards and samples only the portrait in the atlas", () =
   assert.ok(Math.abs(position.getX(nose)) < 0.005);
   assert.ok(Math.abs(position.getY(nose) - 0.092) < 0.009);
 });
+
+test("The glove closes during launch and the two coat hems follow the stride", () => {
+  const { root, pose } = createMira(new Scene());
+  const finger = root.getObjectByName("Right finger 1");
+  const short =
+    root.getObjectByName("Short coat panel").geometry.attributes.position;
+  const long =
+    root.getObjectByName("Long coat panel").geometry.attributes.position;
+  pose(0, 0.1, 0, 0, false);
+  const rest = finger.rotation.z;
+  const hem = short.count - 1;
+  assert.ok(short.getY(hem) > long.getY(hem) + 0.1);
+  // Each hem clears its own leading knee on alternating half strides.
+  const restZ = [short.getZ(hem), long.getZ(hem)];
+  let left = false,
+    right = false;
+  for (let frame = 1; frame <= 30; frame++) {
+    pose(frame / 30, 1 / 30, 1, 0, false);
+    const a = restZ[0] - short.getZ(hem),
+      b = restZ[1] - long.getZ(hem);
+    if (a > 0.09 && b < 0.02) right = true;
+    if (b > 0.09 && a < 0.02) left = true;
+  }
+  assert.ok(left && right, "both coat panels must swing independently");
+  pose(1, 0.12, 0, 0.5, true);
+  assert.ok(Math.abs(finger.rotation.z) > Math.abs(rest) + 0.5);
+  for (const panel of [short, long])
+    assert.ok(panel.array.every(Number.isFinite));
+});

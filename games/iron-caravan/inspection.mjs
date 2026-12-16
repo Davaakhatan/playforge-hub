@@ -46,26 +46,43 @@ export function inspection({ renderer, root, pose, open, menu, overlay }) {
     position = root.position.clone(),
     rotation = root.rotation.clone();
   const [back, turn, detail] = overlay.querySelectorAll("button");
+  const motion = document.createElement("button");
+  motion.textContent = "Walk";
+  motion.style.marginLeft = "5px";
+  detail.after(motion);
+  let moving = false;
+  motion.onclick = () => {
+    moving = !moving;
+    motion.textContent = moving ? "Stand" : "Walk";
+  };
+  const wrist = root.getObjectByName("Reel hand");
+  const target = new T.Vector3();
   let angle = 0,
     zoom = 0,
     frame,
     last = 0;
   const views = [
-    [0.86, 4.15],
+    [0.872, 4.02],
     [1.645, 0.923],
     [0.98, 1.88],
     [0.36, 1.6],
+    [0.86, 0.98],
   ];
-  const names = ["Face", "Equipment", "Boots", "Full body"];
+  const names = ["Face", "Equipment", "Boots", "Glove", "Full body"];
   function draw(t) {
     const dt = Math.min(0.05, (t - last) / 1000);
     last = t;
-    pose(t / 1000, dt, 0, 0, false);
+    pose(t / 1000, dt, moving ? 1 : 0, 0, false);
     root.rotation.y = angle;
     const [h, d] = views[zoom];
     cam.aspect = innerWidth / innerHeight;
-    cam.position.set(0, h, -d * Math.max(1, 0.68 / cam.aspect));
-    cam.lookAt(0, h, 0);
+    if (zoom === 4) {
+      wrist.getWorldPosition(target);
+      target.y += 0.063;
+    } else target.set(0, h, 0);
+    cam.position.copy(target);
+    cam.position.z -= d * Math.max(1, (zoom === 2 ? 0.94 : 0.68) / cam.aspect);
+    cam.lookAt(target);
     cam.updateProjectionMatrix();
     renderer.render(studio, cam);
     frame = requestAnimationFrame(draw);

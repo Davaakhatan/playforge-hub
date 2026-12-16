@@ -1,3 +1,4 @@
+import wardrobeURL from "./wardrobe.webp";
 import atlasURL from "./mira-atlas.webp";
 import { inspection } from "./inspection.mjs";
 import { prologue } from "./prologue.mjs";
@@ -250,7 +251,9 @@ const group = (parent, x, y, z) => {
 };
 const atlas = new T.Texture();
 atlas.colorSpace = T.SRGBColorSpace;
-const { root: mira, pose, hook } = createMira(scene, atlas);
+const wardrobe = new T.Texture();
+wardrobe.colorSpace = T.SRGBColorSpace;
+const { root: mira, pose, hook } = createMira(scene, atlas, wardrobe);
 function cloth(p, c, x, y, z, w, h, d, angle = 0) {
   return part(round, c, x, y, z, w, h, d, p, angle);
 }
@@ -873,7 +876,13 @@ new GLTFLoader().parse(
     scene.add(g.scene);
     locomotive(scene);
     try {
-      const image = await new T.ImageLoader().loadAsync(atlasURL);
+      const loader = new T.ImageLoader();
+      const [image, costume] = await Promise.all([
+        loader.loadAsync(atlasURL),
+        loader.loadAsync(wardrobeURL),
+      ]);
+      wardrobe.image = costume;
+      wardrobe.needsUpdate = true;
       atlas.image = image;
       atlas.needsUpdate = true;
       await finish(renderer, scene, inside);
