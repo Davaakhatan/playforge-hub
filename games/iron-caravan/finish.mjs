@@ -100,6 +100,7 @@ export async function finish(renderer, scene, inside) {
     const m = o.material;
     if (!m?.isMeshStandardMaterial) return;
     const joint = !!o.geometry.attributes.finish;
+    const costume = joint && !!m.map;
     const type = classify(m);
     const wind = m.userData.wind;
     if (type === 2) {
@@ -108,7 +109,7 @@ export async function finish(renderer, scene, inside) {
     }
     if (type === 7) m.roughness = 0.94;
     if (type === 1) m.roughness = 0.86;
-    m.customProgramCacheKey = () => [joint, type, !!wind].join("/");
+    m.customProgramCacheKey = () => [joint, type, !!wind, costume].join("/");
     m.onBeforeCompile = (s) => {
       s.uniforms.naturalAtlas = { value: terrain };
       s.uniforms.grainAtlas = { value: map };
@@ -124,6 +125,13 @@ export async function finish(renderer, scene, inside) {
  localP=position;localN=normal;family=${joint ? "finish" : type + ".0"};
  ${wind ? "transformed.x+=sway*sway*.085*(sin(position.x*1.7+wind*2.)+.42*sin(wind*3.+position.z*3.));" : ""}
  `,
+        );
+      if (costume)
+        s.fragmentShader = s.fragmentShader.replace(
+          "#include <map_fragment>",
+          `
+      if(vMapUv.x>0.)diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
+      `,
         );
       s.fragmentShader =
         surfaces +
