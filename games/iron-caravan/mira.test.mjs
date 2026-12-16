@@ -46,3 +46,18 @@ test("Mira has a single skin with valid joint indices and normalized blend weigh
   }
   assert.ok(blended.size >= 10);
 });
+
+import { faceSurface } from "./portrait.mjs";
+test("The face points outwards and samples only the portrait in the atlas", () => {
+  const g = faceSurface();
+  const { position, normal, uv } = g.attributes;
+  let nose = 0;
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(uv.getX(i) >= 0 && uv.getX(i) < 1 / 3);
+    assert.ok(uv.getY(i) > 0.5 && uv.getY(i) <= 1);
+    if (position.getZ(i) < position.getZ(nose)) nose = i;
+  }
+  assert.ok(normal.getZ(nose) < -0.8);
+  assert.ok(Math.abs(position.getX(nose)) < 0.005);
+  assert.ok(Math.abs(position.getY(nose) - 0.092) < 0.009);
+});

@@ -1,3 +1,4 @@
+import atlasURL from "./mira-atlas.webp";
 import { inspection } from "./inspection.mjs";
 import { prologue } from "./prologue.mjs";
 import { soundscape } from "./sound.mjs";
@@ -247,7 +248,9 @@ const group = (parent, x, y, z) => {
   m.position.set(x, y, z);
   return m;
 };
-const { root: mira, pose, hook } = createMira(scene);
+const atlas = new T.Texture();
+atlas.colorSpace = T.SRGBColorSpace;
+const { root: mira, pose, hook } = createMira(scene, atlas);
 function cloth(p, c, x, y, z, w, h, d, angle = 0) {
   return part(round, c, x, y, z, w, h, d, p, angle);
 }
@@ -870,6 +873,9 @@ new GLTFLoader().parse(
     scene.add(g.scene);
     locomotive(scene);
     try {
+      const image = await new T.ImageLoader().loadAsync(atlasURL);
+      atlas.image = image;
+      atlas.needsUpdate = true;
       await finish(renderer, scene, inside);
     } catch (e) {
       console.error(e);
