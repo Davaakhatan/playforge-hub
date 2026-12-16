@@ -19,3 +19,30 @@ test("Mira stays grounded during a stride and raises the cable mount on launch",
   assert.ok(raised.y > start.y + 0.25);
   assert.ok(raised.z < root.position.z);
 });
+
+test("Mira has a single skin with valid joint indices and normalized blend weights", () => {
+  const { root } = createMira(new Scene());
+  const skins = [];
+  root.traverse((o) => {
+    if (o.isSkinnedMesh) skins.push(o);
+  });
+  assert.equal(skins.length, 1);
+  const [skin] = skins;
+  const { skinIndex, skinWeight, position } = skin.geometry.attributes;
+  assert.equal(position.count, skinWeight.count);
+  assert.equal(position.count, skinIndex.count);
+  const blended = new Set();
+  for (let i = 0; i < position.count; i++) {
+    let total = 0;
+    for (let j = 0; j < 4; j++) {
+      const bone = skinIndex.getComponent(i, j),
+        weight = skinWeight.getComponent(i, j);
+      assert.ok(bone < skin.skeleton.bones.length);
+      assert.ok(weight >= 0 && weight <= 1);
+      if (weight > 0 && weight < 1) blended.add(bone);
+      total += weight;
+    }
+    assert.ok(Math.abs(1 - total) < 1e-6);
+  }
+  assert.ok(blended.size >= 10);
+});

@@ -1,3 +1,4 @@
+import { carriages } from "./carriages.mjs";
 import { atmosphere } from "./atmosphere.mjs";
 import { finish } from "./finish.mjs";
 import { createMira } from "./mira.mjs";
@@ -50,7 +51,6 @@ const cube = new T.BoxGeometry(),
   round = new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
   ball = new T.SphereGeometry(1, 24, 16),
   pole = new T.CylinderGeometry(1, 1, 1, 16),
-  rock = new T.DodecahedronGeometry(),
   batches = new Map();
 const metal = 0x37343a,
   gold = 0xb67639,
@@ -128,38 +128,13 @@ for (let i = 0; i < 5; i++) {
       );
   box(x, 2.63, -1.6, 7.8, 2.8, 0.2, oak);
   for (let j = -3; j <= 3; j++) {
-    box(x + j, 2.85, -1.46, 0.74, 1.4, 0.05, lit);
+    box(x + j, 2.85, -1.46, 0.84, 1.52, 0.07, metal);
+    for (const dx of [-0.184, 0.184])
+      for (const dy of [-0.46, 0, 0.46])
+        box(x + j + dx, 2.85 + dy, -1.41, 0.33, 0.416, 0.036, lit);
+    if (i === 0 && Math.abs(j) < 2) continue;
     box(x + j, 2.87, 1.67, 0.085, 3.25, 0.1, gold);
     if (i !== 2) box(x + j, 2, 1.58, 0.99, 1.4, 0.12, i === 1 ? 0xe6cfa9 : oak);
-    if (i === 2)
-      for (let k = 0; k < 28; k++)
-        part(
-          rock,
-          k % 5 ? 0x578039 : 0xadc24c,
-          x + j + rand() - 0.5,
-          1.4 + rand() * 1.85,
-          rand() * 1.4,
-          0.19,
-          0.28,
-          0.15,
-          null,
-          rand() * 3,
-        );
-    for (let k = -4; k <= 4; k++) {
-      let a = (k * pi) / 10;
-      box(
-        x + j,
-        4.1 + 0.94 * Math.cos(a),
-        1.64 * Math.sin(a),
-        i === 2 ? 0.085 : 1.01,
-        0.13,
-        0.56,
-        i === 2 ? gold : metal,
-        null,
-        0,
-        a * 0.74,
-      );
-    }
   }
   for (let z of [-1.65, 1.65]) box(x, 4.1, z, 7.95, 0.16, 0.16, gold);
   if (i === 1) {
@@ -170,7 +145,7 @@ for (let i = 0; i < 5; i++) {
     sign(
       ["WORKSHOP", "", "NURSERY", "QUARTERS", "OBSERVATORY"][i],
       x,
-      2.1,
+      i === 0 ? 4.1 : 2.1,
       1.82,
       3.6,
       0.56,
@@ -232,18 +207,22 @@ for (let [x, y, z, w] of [
 for (let i = 0; i < 5; i++) {
   let x = -8 - i * 8;
   for (let j = -3.5; j <= 3.5; j++) {
+    if (i === 0 && Math.abs(j) < 1) continue;
     box(x + j, 2.75, 1.73, 0.077, 3.04, 0.09, metal);
     for (let y of [1.45, 2.55, 4.05])
       box(x + j, y, 1.79, 0.115, 0.09, 0.05, gold);
   }
-  for (let y of [1.39, 2.57, 4.04]) box(x, y, 1.73, 7.95, 0.07, 0.09, metal);
+  for (let y of [1.39, 2.57, 4.04])
+    if (i !== 0 || y !== 2.57) box(x, y, 1.73, 7.95, 0.07, 0.09, metal);
   for (let j = -3; j < 4; j++) {
+    if (i === 0 && Math.abs(j) < 2) continue;
     box(x + j, 3.43, 1.63, 0.94, 0.055, 0.065, oak);
     if (i !== 2)
       for (let k = 0; k < 6; k++)
         box(x + j - 0.46 + k * 0.16, 1.97, 1.65, 0.016, 1.11, 0.02, 0x492c21);
   }
 }
+carriages(scene, box, rod);
 for (let { g, c, ms } of batches.values()) {
   let mat = new T.MeshStandardMaterial({
     color: c,
@@ -785,6 +764,11 @@ function frame(t) {
       (step === 11 ? -1.4 - hatch.rotation.x : -hatch.rotation.x) *
       Math.min(dt * 6, 1);
     mira.visible = true;
+  }
+  if (!indoor) {
+    // Move parallel to the rails, keeping the same angle of sunlight.
+    sun.target.position.x = Math.min(-10, p.x + 4);
+    sun.position.x = sun.target.position.x - 27;
   }
   updateValley(cam, step >= 6, dt);
   lighting(dt, indoor, step, fly);

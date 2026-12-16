@@ -1,5 +1,5 @@
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bindEngineer, portrait } from "./rig.mjs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 const V = T.Vector3,
   tau = Math.PI * 2;
@@ -14,7 +14,7 @@ const brass = 0xd49950,
   rust = 0x932d23,
   canvas = 0x403c40;
 function joint(parent, x, y, z) {
-  const g = new T.Group();
+  const g = new T.Bone();
   g.position.set(x, y, z);
   parent.add(g);
   return g;
@@ -28,11 +28,16 @@ export function createMira(scene) {
     limbs = [];
   function add(parent, color, g) {
     if (!batches.has(parent)) batches.set(parent, []);
+    const tintMap = g.userData.tint,
+      index = g.index;
     if (g.index) g = g.toNonIndexed();
     g.deleteAttribute("uv");
     const tint = new T.Color(color),
       rgb = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < rgb.length; i += 3) tint.toArray(rgb, i);
+    if (tintMap)
+      for (let i = 0; i < rgb.length; i++)
+        rgb[i] *= tintMap[3 * index.getX(Math.floor(i / 3)) + (i % 3)];
     g.setAttribute("color", new T.BufferAttribute(rgb, 3));
     const family = [coat, canvas, trim, rust, 0x70221e, 0xab4130].includes(
       color,
@@ -256,25 +261,7 @@ export function createMira(scene) {
       0.008,
     );
   // Head: jaw, cheekbones, brow ridge, bridge of the nose and lips.
-  loft(head, skin, [
-    [0.003, 0.024, 0.029, -0.063],
-    [0.018, 0.052, 0.054, -0.045],
-    [0.047, 0.079, 0.078, -0.026],
-    [0.081, 0.094, 0.096, -0.012],
-    [0.107, 0.101, 0.103, -0.004],
-    [0.131, 0.1, 0.098],
-    [0.15, 0.099, 0.105],
-    [0.19, 0.103, 0.11],
-    [0.228, 0.079, 0.081],
-    [0.25, 0.035, 0.045],
-  ]);
-  loft(head, 0xc78056, [
-    [0.077, 0.015, 0.011, -0.106],
-    [0.084, 0.019, 0.017, -0.112],
-    [0.094, 0.013, 0.019, -0.111],
-    [0.123, 0.01, 0.009, -0.1],
-    [0.147, 0.011, 0.009, -0.095],
-  ]);
+  add(head, skin, portrait());
   line(
     head,
     0x863f36,
@@ -288,10 +275,26 @@ export function createMira(scene) {
   oval(head, 0xb96052, 0, 0.049, -0.106, 0.021, 0.005, 0.005);
   const eyes = [];
   for (const s of [-1, 1]) {
-    const eye = joint(head, s * 0.041, 0.118, -0.093);
+    line(
+      head,
+      0x824a38,
+      0.002,
+      [s * 0.006, 0.081, -0.117],
+      [s * 0.011, 0.081, -0.119],
+      [s * 0.014, 0.082, -0.116],
+    );
+    line(
+      head,
+      0xb57256,
+      0.0015,
+      [s * 0.026, 0.109, -0.101],
+      [s * 0.04, 0.107, -0.095],
+      [s * 0.058, 0.11, -0.084],
+    );
+    const eye = joint(head, s * 0.041, 0.118, -0.09);
     eye.rotation.y = -s * 0.37;
     eyes.push(eye);
-    oval(eye, 0xffe3c7, 0, 0, -0.002, 0.022, 0.009, 0.006);
+    oval(eye, 0xffe3c7, 0, 0, -0.002, 0.019, 0.008, 0.006);
     oval(eye, 0x412419, 0, 0.001, -0.008, 0.008, 0.008, 0.002);
     oval(eye, 0x160f12, 0, 0.001, -0.01, 0.004, 0.006, 0.001);
     oval(eye, 0xffffff, -0.003, 0.004, -0.011, 0.002, 0.002, 0.001);
@@ -598,15 +601,7 @@ export function createMira(scene) {
       0.047,
     );
   }
-  for (const [parent, parts] of batches) {
-    const mesh = new T.Mesh(
-      mergeGeometries(parts),
-      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }),
-    );
-    mesh.material.userData.tailored = true;
-    mesh.castShadow = mesh.receiveShadow = true;
-    parent.add(mesh);
-  }
+  bindEngineer(root, batches, limbs);
   const tails = [0, 1].map((i) => {
     const g = new T.PlaneGeometry(1, 1, 18, 4);
     const m = new T.Mesh(
@@ -656,6 +651,10 @@ export function createMira(scene) {
     const drop = 0.841 * (1 - Math.cos(Math.sin(gait) * stride * 0.46));
     torso.position.y -= drop;
     torso.rotation.x = -0.15 * stride - 0.19 * pull - lean * 0.24;
+    torso.rotation.z = 0.032 * stride * Math.cos(gait);
+    flask.rotation.z =
+      -0.42 + 0.14 * stride * Math.sin(gait - 0.45) + 0.18 * pull;
+    flask.rotation.x = -0.18 * stride * (1 + Math.cos(gait)) - 0.26 * pull;
     torso.rotation.y =
       0.12 * stride * Math.sin(gait) + 0.04 * Math.sin(t * 1.42);
     head.rotation.y = -torso.rotation.y * 0.73 + 0.086 * Math.sin(t * 1.06);
